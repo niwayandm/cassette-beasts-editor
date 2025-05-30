@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { unpackGCPF, repackGCPF } from "./gcpf";
+import PartyEditor from "./components/PartyEditor";
 
 export default function App() {
   const [jsonText, setJsonText] = useState("");
+  const [jsonData, setJsonData] = useState(null);
   const [filename, setFilename] = useState("");
   const [error, setError] = useState(null);
+  const [tab, setTab] = useState("party");
 
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
@@ -15,7 +18,9 @@ export default function App() {
     try {
       const arrayBuffer = await file.arrayBuffer();
       const unpacked = await unpackGCPF(arrayBuffer);
-      setJsonText(unpacked);
+      const parsed = JSON.parse(unpacked);
+      setJsonText(JSON.stringify(parsed, null, 2));
+      setJsonData(parsed);
     } catch (err) {
       setError("Failed to unpack file: " + err.message);
     }
@@ -37,7 +42,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-100 p-6 font-mono">
-      <div className="max-w-4xl mx-auto space-y-4">
+      <div className="max-w-7xl mx-auto space-y-4">
         <h1 className="text-2xl font-bold text-gray-800">Cassette Beasts Save Editor</h1>
 
         <input
@@ -55,13 +60,49 @@ export default function App() {
           </div>
         )}
 
-        {jsonText && (
+        {jsonData && (
           <>
-            <textarea
-              value={jsonText}
-              onChange={(e) => setJsonText(e.target.value)}
-              className="w-full h-96 p-4 border rounded shadow resize-y font-mono text-sm"
-            />
+            <div className="flex gap-4">
+              <button
+                className={`px-4 py-2 rounded ${tab === "party" ? "bg-blue-600 text-white" : "bg-gray-300"}`}
+                onClick={() => setTab("party")}
+              >
+                Party
+              </button>
+              <button
+                className={`px-4 py-2 rounded ${tab === "raw" ? "bg-blue-600 text-white" : "bg-gray-300"}`}
+                onClick={() => setTab("raw")}
+              >
+                Raw JSON
+              </button>
+            </div>
+
+            {tab === "party" && (
+              <PartyEditor
+                data={jsonData}
+                onUpdate={(updated) => {
+                  setJsonData(updated);
+                  setJsonText(JSON.stringify(updated, null, 2));
+                }}
+              />
+            )}
+
+            {tab === "raw" && (
+              <textarea
+                value={jsonText}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setJsonText(value);
+                  try {
+                    const parsed = JSON.parse(value);
+                    setJsonData(parsed);
+                  } catch {
+                    // silent error on invalid JSON
+                  }
+                }}
+                className="w-full h-96 p-4 border rounded shadow resize-y font-mono text-sm"
+              />
+            )}
 
             <button
               onClick={handleDownload}
