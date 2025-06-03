@@ -25,7 +25,6 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
   const handleAddSticker = () => {
     setLocalStickers((prev) => {
       const updated = [...prev, { sticker: "", rarity: 1, attributes: [] }];
-      // After state update, scroll to the last element
       setTimeout(() => {
         const lastRef = cardRefs.current[updated.length - 1];
         if (lastRef) {
@@ -34,199 +33,238 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
       }, 0);
       return updated;
     });
-
     setSearchQueries((prev) => [...prev, ""]);
   };
 
   const handleRemoveSticker = (index) => {
     const updated = [...localStickers];
     updated.splice(index, 1);
-
     const updatedQueries = [...searchQueries];
     updatedQueries.splice(index, 1);
-
     setLocalStickers(updated);
     setSearchQueries(updatedQueries);
   };
 
+  // Rarity toggle
+  const RarityToggle = ({ value, onChange }) => (
+    <div className="flex gap-2">
+      {[
+        { label: "Normal", val: 1 },
+        { label: "Bootleg", val: 2 }
+      ].map(({ label, val }) => (
+        <button
+          key={val}
+          onClick={() => onChange(val)}
+          className={`px-4 py-1 rounded font-bold uppercase border-2 transition-all
+            ${value === val
+              ? "bg-[#b19cd9] text-white border-[#b19cd9]"
+              : "bg-white text-black border-black hover:bg-[#e8e8d0]"}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded shadow max-w-5xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold mb-4">Edit Stickers</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 text-2xl leading-none font-bold px-2 mb-4"
-            aria-label="Close"
-          >
-            &times;
-          </button>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-999 p-4">
+      <div
+        className="bg-[#f5f5dc] border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-5xl w-full max-h-[90vh] flex flex-col"
+        style={{
+          clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
+        }}
+      >
+        <div className="bg-[#b19cd9] text-white p-4 font-bold uppercase tracking-wider"
+          style={{
+            background: 'linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%)',
+            clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 20px) 100%, 0 100%)'
+          }}>
+          <h2 className="text-xl font-bold">EDIT STICKERS</h2>
         </div>
 
-        <div className="flex justify-between mb-4">
-          <button
-            onClick={handleAddSticker}
-            className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600"
-          >
-            Add Sticker
-          </button>
-          <div className="space-x-2">
+        <div className="p-6 overflow-y-auto flex-1">
+          <div className="flex justify-between mb-6">
             <button
-              onClick={() => onSave(localStickers)}
-              className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700"
+              onClick={handleAddSticker}
+              className="px-4 py-2 font-bold uppercase tracking-wider transition-all bg-[#57b8d9] text-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
             >
-              Save
+              ADD STICKER
             </button>
+            <div className="space-x-2">
+              <button
+                onClick={onClose}
+                className="px-8 py-3 font-bold uppercase tracking-wider transition-all bg-gray-500 text-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                CANCEL
+              </button>
+              <button
+                onClick={() => onSave(localStickers)}
+                className="px-8 py-3 font-bold uppercase tracking-wider transition-all bg-[#66c266] text-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                SAVE
+              </button>
+            </div>
           </div>
-        </div>
 
-        {localStickers.map((sticker, i) => {
-          const query = searchQueries[i] || "";
+          {localStickers.map((sticker, i) => {
+            const query = searchQueries[i] || "";
+            const filteredMoves = Object.entries(moveList).filter(([_, name]) =>
+              name.toLowerCase().includes(query.toLowerCase())
+            );
+            const setQuery = (val) => {
+              const updated = [...searchQueries];
+              updated[i] = val;
+              setSearchQueries(updated);
+            };
 
-          const filteredMoves = Object.entries(moveList).filter(([_, name]) =>
-            name.toLowerCase().includes(query.toLowerCase())
-          );
+            if (!cardRefs.current[i]) cardRefs.current[i] = React.createRef();
 
-          const setQuery = (val) => {
-            const updated = [...searchQueries];
-            updated[i] = val;
-            setSearchQueries(updated);
-          };
-
-          if (!cardRefs.current[i]) cardRefs.current[i] = React.createRef();
-
-          return (
-            <div
-              key={i}
-              ref={cardRefs.current[i]}
-              className="border rounded p-4 mb-4 bg-gray-50 space-y-2"
-            >
-              <div className="flex justify-between items-center mb-1">
-                <label className="block text-sm">Move Name</label>
-                <button
-                  onClick={() => handleRemoveSticker(i)}
-                  className="text-red-600 hover:text-red-800 text-sm font-semibold"
-                >
-                  ✕ Remove Sticker
-                </button>
-              </div>
-              <Listbox
-                value={sticker.sticker}
-                onChange={(val) => {
-                  handleUpdate(i, "sticker", val);
-                  setQuery(""); // reset after select
-                }}
+            return (
+              <div
+                key={i}
+                ref={cardRefs.current[i]}
+                className="bg-[#e8e8d0] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-4"
               >
-                <div className="relative">
-                  <Listbox.Button className="w-full p-2 border rounded text-left text-sm bg-white">
-                    {moveList[sticker.sticker] || "-- Select Move --"}
-                  </Listbox.Button>
-
-                  <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto bg-white border rounded shadow text-sm">
-                    <div className="sticky top-0 bg-white border-b p-2">
-                      <input
-                        type="text"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        className="w-full p-1 border rounded text-sm"
-                        placeholder="Search moves..."
-                      />
-                    </div>
-
-                    {filteredMoves.length === 0 ? (
-                      <div className="p-2 text-gray-500 italic">No results</div>
-                    ) : (
-                      filteredMoves.map(([path, name]) => (
-                        <Listbox.Option key={path} value={path}>
-                          {({ selected, active }) => (
-                            <li
-                              className={`cursor-pointer px-2 py-1 ${selected ? "font-bold" : ""
-                                } ${active ? "bg-blue-100" : ""}`}
-                            >
-                              {name}
-                            </li>
-                          )}
-                        </Listbox.Option>
-                      ))
-                    )}
-                  </Listbox.Options>
-                </div>
-              </Listbox>
-
-              <label className="block text-sm mt-2">Rarity</label>
-              <select
-                value={sticker.rarity}
-                onChange={(e) => handleUpdate(i, "rarity", parseInt(e.target.value))}
-                className="w-full p-2 border rounded text-sm"
-              >
-                {[1, 2, 3, 4, 5].map((val) => (
-                  <option key={val} value={val}>
-                    {val}
-                  </option>
-                ))}
-              </select>
-
-              <div className="mb-2">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-sm font-medium">Attributes</label>
+                <div className="bg-[#9b84c9] text-white p-3 font-bold flex justify-between items-center border-b-2 border-black">
+                  <span className="font-bold">STICKER {i + 1}</span>
                   <button
-                    onClick={() => {
-                      const updated = [...localStickers];
-                      updated[i].attributes = [...(updated[i].attributes || []), {
-                        template_path: "",
-                        stat_value: 0
-                      }];
-                      setLocalStickers(updated);
-                    }}
-                    className="text-blue-600 hover:underline text-xs"
+                    onClick={() => handleRemoveSticker(i)}
+                    className="text-white hover:text-red-300 font-bold"
                   >
-                    + Add Attribute
+                    ✕ REMOVE
                   </button>
                 </div>
 
-                {(sticker.attributes || []).map((attr, j) => (
-                  <div key={j} className="flex gap-2 items-center mb-2">
-                    <input
-                      type="text"
-                      value={attr.template_path || ""}
-                      onChange={(e) =>
-                        handleAttrChange(i, j, "template_path", e.target.value)
-                      }
-                      className="flex-1 p-1 border rounded text-xs"
-                      placeholder="res://data/sticker_attributes/heal.tres"
-                    />
-                    <input
-                      type="number"
-                      value={attr.stat_value ?? attr.chance ?? ""}
-                      onChange={(e) =>
-                        handleAttrChange(
-                          i,
-                          j,
-                          attr.stat_value !== undefined ? "stat_value" : "chance",
-                          parseInt(e.target.value)
-                        )
-                      }
-                      className="w-20 p-1 border rounded text-xs"
-                      placeholder="Value"
-                    />
-                    <button
-                      onClick={() => {
-                        const updated = [...localStickers];
-                        updated[i].attributes.splice(j, 1);
-                        setLocalStickers(updated);
+                <div className="p-4 space-y-4">
+                  {/* Move Selection */}
+                  <div>
+                    <label className="block text-sm font-bold uppercase mb-2">Move Name</label>
+                    <Listbox
+                      value={sticker.sticker}
+                      onChange={(val) => {
+                        handleUpdate(i, "sticker", val);
+                        setQuery("");
                       }}
-                      className="text-red-500 hover:text-red-700 text-xs font-semibold"
-                      title="Remove"
                     >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
+                      <div className="relative">
+                        <Listbox.Button className="w-full p-2 bg-[#f5f5dc] border-2 border-black text-left hover:bg-[#e8e8d0] transition-colors focus:outline-none flex justify-between items-center">
+                          <span className="font-bold uppercase text-sm">
+                            {moveList[sticker.sticker] || "-- SELECT MOVE --"}
+                          </span>
+                          <span className="text-xs">▼</span>
+                        </Listbox.Button>
 
-            </div>
-          );
-        })}
+                        <Listbox.Options className="absolute z-10 mt-1 w-full bg-[#f5f5dc] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col" style={{ maxHeight: '200px' }}>
+                          <div className="p-2 bg-[#f5f5dc] border-b border-black">
+                            <input
+                              type="text"
+                              value={query}
+                              onChange={(e) => setQuery(e.target.value)}
+                              className="w-full p-1 bg-[#e8e8d0] border border-black placeholder-gray-600 text-sm uppercase focus:outline-none"
+                              placeholder="SEARCH..."
+                            />
+                          </div>
+
+                          <div className="overflow-y-auto" style={{ maxHeight: '150px' }}>
+                            {filteredMoves.length === 0 ? (
+                              <div className="p-2 text-center text-gray-600 text-xs uppercase">
+                                NO MATCHES
+                              </div>
+                            ) : (
+                              filteredMoves.map(([path, name]) => (
+                                <Listbox.Option key={path} value={path}>
+                                  {({ selected, active }) => (
+                                    <li
+                                      className={`p-1 px-2 cursor-pointer text-sm uppercase font-bold transition-colors
+                                        ${active ? "bg-[#b19cd9] text-white" : ""}
+                                        ${selected ? "text-[#b19cd9]" : ""}`}
+                                    >
+                                      {name}
+                                    </li>
+                                  )}
+                                </Listbox.Option>
+                              ))
+                            )}
+                          </div>
+                        </Listbox.Options>
+                      </div>
+                    </Listbox>
+                  </div>
+
+                  {/* Rarity */}
+                  <div>
+                    <label className="block text-sm font-bold uppercase mb-2">Rarity</label>
+                    <RarityToggle
+                      value={sticker.rarity}
+                      onChange={(val) => handleUpdate(i, "rarity", val)}
+                    />
+                  </div>
+
+                  {/* Attributes */}
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <label className="text-sm font-bold uppercase">Attributes</label>
+                      <button
+                        onClick={() => {
+                          const updated = [...localStickers];
+                          updated[i].attributes = [...(updated[i].attributes || []), {
+                            template_path: "",
+                            stat_value: 0
+                          }];
+                          setLocalStickers(updated);
+                        }}
+                        className="text-[#b19cd9] hover:text-[#9b84c9] text-xs font-bold uppercase"
+                      >
+                        + ADD ATTRIBUTE
+                      </button>
+                    </div>
+
+                    {(sticker.attributes || []).map((attr, j) => (
+                      <div key={j} className="flex gap-2 items-center mb-2">
+                        <input
+                          type="text"
+                          value={attr.template_path || ""}
+                          onChange={(e) =>
+                            handleAttrChange(i, j, "template_path", e.target.value)
+                          }
+                          className="flex-1 p-2 bg-white border-2 border-black focus:outline-none focus:ring-2 focus:ring-[#b19cd9] font-semibold text-xs"
+                          placeholder="res://data/sticker_attributes/heal.tres"
+                        />
+                        <input
+                          type="number"
+                          value={
+                            attr.stat_value !== undefined ? attr.stat_value :
+                              attr.chance !== undefined ? attr.chance :
+                                ""
+                          }
+                          onChange={(e) => {
+                            const valueField = attr.stat_value !== undefined ? "stat_value" : "chance";
+                            const numValue = e.target.value === "" ? 0 : parseInt(e.target.value);
+                            handleAttrChange(i, j, valueField, numValue);
+                          }}
+                          className="w-20 p-2 bg-white border-2 border-black focus:outline-none focus:ring-2 focus:ring-[#b19cd9] font-semibold text-xs"
+                          placeholder="0"
+                        />
+                        <button
+                          onClick={() => {
+                            const updated = [...localStickers];
+                            updated[i].attributes.splice(j, 1);
+                            setLocalStickers(updated);
+                          }}
+                          className="text-red-500 hover:text-red-700 font-bold"
+                          title="Remove"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

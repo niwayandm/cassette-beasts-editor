@@ -15,11 +15,12 @@ const partnerNameMap = {
 };
 
 export default function PartyEditor({ data, onUpdate }) {
+  const [activePartner, setActivePartner] = useState(Object.keys(data?.party?.partners || {})[0] || null);
+  const [editingStickers, setEditingStickers] = useState(null);
+
   const player = data?.party?.player || {};
   const playerTapes = player.tapes || [];
   const partners = data?.party?.partners || {};
-  const [activePartner, setActivePartner] = useState(Object.keys(partners)[0] || null);
-  const [editingStickers, setEditingStickers] = useState(null); // { owner, index, stickers }
 
   const handleChange = (owner, index, field, value) => {
     const updated = { ...data };
@@ -63,96 +64,126 @@ export default function PartyEditor({ data, onUpdate }) {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-      {/* Player Panel */}
-      <div className="md:col-span-7">
-        <h2 className="text-xl font-bold mb-4">Player's Tapes</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {playerTapes.map((tape, index) => (
-            <div key={`player-${index}`} className="p-4 border bg-white rounded shadow relative">
-
-              <div className="flex justify-between items-start mb-2">
-                <div className="font-semibold">Tape #{index + 1}</div>
-                <button
-                  onClick={() => openStickerEditor("player", index)}
-                  className="bg-blue-500 text-white text-sm px-2 py-1 rounded hover:bg-blue-600"
-                >
-                  Stickers
-                </button>
-              </div>
-
-              <label className="text-sm block mb-1">Form</label>
-              <MonsterSelect
-                value={tape.form || ""}
-                onChange={(val) => handleChange("player", index, "form", val)}
-              />
-
-              <label className="text-sm block mb-1 mt-2">Level</label>
-              <input
-                type="number"
-                value={player.level || 1}
-                onChange={(e) => handleLevelChange("player", parseInt(e.target.value))}
-                className="w-full p-2 border rounded"
-              />
-            </div>
-          ))}
-        </div>
-
-      </div>
-
-      {/* Partners Panel */}
-      <div className="md:col-span-5">
-        <h2 className="text-xl font-bold mb-4">Partners</h2>
-        <div className="flex flex-wrap gap-2 mb-4">
-          {Object.keys(partners).map((id) => {
-            const displayName = partnerNameMap[id] || id;
-            return (
-              <button
-                key={id}
-                onClick={() => setActivePartner(id)}
-                className={`px-4 py-1 rounded ${activePartner === id
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-300"
-                  }`}
-              >
-                {displayName}
-              </button>
-            );
-          })}
-        </div>
-
-        {activePartner && partners[activePartner] && (
-          <div className="space-y-4">
-            {(partners[activePartner].tapes || []).map((tape, index) => (
-              <div key={`${activePartner}-${index}`} className="p-4 border bg-white rounded shadow">
-                <div className="flex justify-between items-start mb-2">
-                  <div className="font-semibold">Tape</div>
-                  <button
-                    onClick={() => openStickerEditor(activePartner, index)}
-                    className="bg-blue-500 text-white text-sm px-2 py-1 rounded hover:bg-blue-600"
-                  >
-                    Stickers
-                  </button>
-                </div>
-
-                <label className="text-sm block mb-1">Form</label>
-                <MonsterSelect
-                  value={tape.form || ""}
-                  onChange={(val) => handleChange("player", index, "form", val)}
-                />
-                <label className="text-sm block mb-1">Level</label>
-                <input
-                  type="number"
-                  value={partners[activePartner].level || 1}
-                  onChange={(e) =>
-                    handleLevelChange(activePartner, parseInt(e.target.value))
-                  }
-                  className="w-full p-2 border rounded"
-                />
-              </div>
-            ))}
+    <div className="space-y-6 p-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        {/* Player Panel */}
+        <div className="cb-panel col-span-12 xl:col-span-7">
+          <div className="cb-header">
+            <h3 className="text-xl font-bold">PLAYER TAPES</h3>
           </div>
-        )}
+
+          <div className="p-6 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {playerTapes.map((tape, index) => (
+                <div key={`player-${index}`} className="cb-tape-card">
+                  <div className="cb-tape-header">
+                    <span className="font-bold">TAPE {index + 1}</span>
+                    <span className="text-sm">LVL {player.level || 1}</span>
+                  </div>
+
+                  <div className="p-4 space-y-4">
+                    <div>
+                      <label className="block text-sm font-bold uppercase mb-1">Monster Form</label>
+                      <MonsterSelect
+                        value={tape.form || ""}
+                        onChange={(val) => handleChange("player", index, "form", val)}
+                        className="cb-select"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold uppercase mb-1">Level</label>
+                      <input
+                        type="number"
+                        value={player.level || 1}
+                        onChange={(e) => handleLevelChange("player", parseInt(e.target.value))}
+                        className="cb-input"
+                        min="1"
+                        max="100"
+                      />
+                    </div>
+
+                    <button
+                      onClick={() => openStickerEditor("player", index)}
+                      className="cb-button-secondary w-full"
+                    >
+                      EDIT STICKERS
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Partners Panel */}
+        <div className="cb-panel col-span-12 xl:col-span-5">
+          <div className="cb-header">
+            <h3 className="text-xl font-bold">PARTNER TAPES</h3>
+          </div>
+
+          <div className="p-6">
+            {/* Partner Tabs */}
+            <div className="cb-tab-container mb-4">
+              {Object.keys(partners).map((id) => {
+                const displayName = partnerNameMap[id] || id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => setActivePartner(id)}
+                    className={`cb-partner-tab ${activePartner === id ? "active" : ""}`}
+                  >
+                    {displayName.toUpperCase()}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Partner's Tapes */}
+            {activePartner && partners[activePartner] && (
+              <div className="space-y-4">
+                {(partners[activePartner].tapes || []).map((tape, index) => (
+                  <div key={`${activePartner}-${index}`} className="cb-tape-card">
+                    <div className="cb-tape-header cb-tape-header-alt">
+                      <span className="font-bold">{(partnerNameMap[activePartner] || activePartner).toUpperCase()}'S TAPE</span>
+                      <span className="text-sm">LVL {partners[activePartner].level || 1}</span>
+                    </div>
+
+                    <div className="p-4 space-y-4">
+                      <div>
+                        <label className="block text-sm font-bold uppercase mb-1">Monster Form</label>
+                        <MonsterSelect
+                          value={tape.form || ""}
+                          onChange={(val) => handleChange(activePartner, index, "form", val)}
+                          className="cb-select"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-bold uppercase mb-1">Level</label>
+                        <input
+                          type="number"
+                          value={partners[activePartner].level || 1}
+                          onChange={(e) => handleLevelChange(activePartner, parseInt(e.target.value))}
+                          className="cb-input"
+                          min="1"
+                          max="100"
+                        />
+                      </div>
+
+                      <button
+                        onClick={() => openStickerEditor(activePartner, index)}
+                        className="cb-button-secondary w-full"
+                      >
+                        EDIT STICKERS
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {editingStickers && (
@@ -164,8 +195,4 @@ export default function PartyEditor({ data, onUpdate }) {
       )}
     </div>
   );
-
-
 }
-
-
