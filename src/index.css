@@ -1,1 +1,193 @@
 @import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .cb-panel {
+        @apply bg-[#f5f5dc] border-4 border-black shadow-[8px_8px_0px_0px_rgba(0, 0, 0, 1)] relative;
+        clip-path: polygon(0 8px,
+                8px 0,
+                calc(100% - 8px) 0,
+                100% 8px,
+                100% calc(100% - 8px),
+                calc(100% - 8px) 100%,
+                8px 100%,
+                0 calc(100% - 8px));
+    }
+
+    .cb-header {
+        @apply bg-[#b19cd9] text-white p-4 font-bold uppercase tracking-wider;
+        background: linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%);
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 20px) 100%, 0 100%);
+    }
+
+    .cb-tab {
+        @apply flex-1 py-4 px-6 font-bold uppercase tracking-wider transition-all;
+        @apply bg-[#e8e8d0] text-gray-700 border-r-4 border-black;
+    }
+
+    .cb-tab:last-child {
+        @apply border-r-0;
+    }
+
+    .cb-tab.active {
+        @apply bg-[#b19cd9] text-white;
+        background: linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%);
+    }
+
+    .cb-tab:hover:not(.active) {
+        @apply bg-[#d8d8c0];
+    }
+
+    .cb-button {
+        @apply px-8 py-3 font-bold uppercase tracking-wider transition-all;
+        @apply bg-[#66c266] text-white border-4 border-black;
+        @apply shadow-[4px_4px_0px_0px_rgba(0, 0, 0, 1)];
+        @apply hover:shadow-[2px_2px_0px_0px_rgba(0, 0, 0, 1)] hover:translate-x-[2px] hover:translate-y-[2px];
+    }
+
+    @keyframes slide-bg {
+        0% {
+            background-position: 0 0;
+        }
+
+        100% {
+            background-position: 0 40px;
+        }
+    }
+
+    .checkered-bg {
+        background-image:
+            linear-gradient(45deg, #4a1e5c 25%, transparent 25%),
+            linear-gradient(-45deg, #4a1e5c 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, #4a1e5c 75%),
+            linear-gradient(-45deg, transparent 75%, #4a1e5c 75%);
+        background-size: 40px 40px;
+        background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+        background-color: #2d1638;
+        animation: slide-bg 2s linear infinite;
+    }
+
+    /* Tape Card Style */
+    .cb-tape-card {
+        @apply bg-[#f5f5dc] border-2 border-black;
+        @apply shadow-[4px_4px_0px_0px_rgba(0, 0, 0, 1)];
+    }
+
+    /* Tape Header */
+    .cb-tape-header {
+        @apply bg-[#66c266] text-white p-3 font-bold flex justify-between items-center;
+        @apply border-b-2 border-black;
+    }
+
+    .cb-tape-header-alt {
+        @apply bg-[#57b8d9];
+    }
+
+    /* Input Styles */
+    .cb-input {
+        @apply w-full p-2 bg-white border-2 border-black;
+        @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9];
+        @apply font-semibold;
+    }
+
+    .cb-select {
+        @apply w-full p-2 bg-white border-2 border-black;
+        @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9];
+        @apply font-semibold cursor-pointer;
+    }
+
+    /* Secondary Button */
+    .cb-button-secondary {
+        @apply px-4 py-2 font-bold uppercase tracking-wider transition-all;
+        @apply bg-[#57b8d9] text-white border-2 border-black;
+        @apply shadow-[2px_2px_0px_0px_rgba(0, 0, 0, 1)];
+        @apply hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px];
+    }
+
+    /* Partner Tab Container */
+    .cb-tab-container {
+        @apply flex flex-wrap gap-2 p-2 bg-black/10 border-2 border-black;
+    }
+
+    /* Partner Tab Button */
+    .cb-partner-tab {
+        @apply px-3 py-1 font-bold text-xs transition-all;
+        @apply bg-[#e8e8d0] text-gray-700 border-2 border-black;
+        @apply hover:bg-[#d8d8c0];
+    }
+
+    .cb-partner-tab.active {
+        @apply bg-[#b19cd9] text-white;
+    }
+
+
+    /* Monster Select Styles */
+    .cb-select-button {
+        @apply w-full p-2 bg-[#f5f5dc] border-2 border-black text-left;
+        @apply hover:bg-[#e8e8d0] transition-colors;
+        @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9] focus:ring-offset-2;
+    }
+
+    /* Monster Icon Container */
+    .cb-monster-icon {
+        @apply w-5 h-5 flex items-center justify-center flex-shrink-0;
+    }
+
+    /* Dropdown Container */
+    .cb-dropdown {
+        @apply bg-[#f5f5dc] border-2 border-black;
+        @apply shadow-[4px_4px_0px_0px_rgba(0, 0, 0, 1)];
+        @apply flex flex-col;
+        max-height: 200px;
+        /* Fixed height */
+    }
+
+    /* Search Section */
+    .cb-dropdown-search {
+        @apply p-2 bg-[#f5f5dc] border-b border-black;
+    }
+
+    .cb-search-input {
+        @apply w-full p-1 bg-[#e8e8d0] border border-black;
+        @apply placeholder-gray-600 text-sm uppercase;
+        @apply focus:outline-none;
+    }
+
+    /* Options Container */
+    .cb-dropdown-options {
+        @apply overflow-y-auto;
+        flex: 1;
+    }
+
+    /* Individual Option */
+    .cb-dropdown-option {
+        @apply p-1 px-2 hover:bg-[#b19cd9] hover:text-white cursor-pointer;
+        @apply flex items-center gap-2 transition-colors;
+        @apply text-sm uppercase;
+    }
+
+    .cb-dropdown-option:hover .cb-monster-icon {
+        @apply brightness-0 invert;
+    }
+
+    /* Scrollbar styling */
+    .cb-dropdown-options::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .cb-dropdown-options::-webkit-scrollbar-track {
+        @apply bg-[#e8e8d0];
+    }
+
+    .cb-dropdown-options::-webkit-scrollbar-thumb {
+        @apply bg-gray-600 border border-black;
+    }
+
+    .cb-dropdown-options::-webkit-scrollbar-thumb:hover {
+        @apply bg-gray-700;
+    }
+
+    
+}
