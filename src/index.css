@@ -1,11 +1,9 @@
 @import "tailwindcss";
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 @layer components {
     .cb-panel {
-        @apply bg-[#f5f5dc] border-4 border-black shadow-[8px_8px_0px_0px_rgba(0, 0, 0, 1)] relative;
+        @apply bg-[#f5f5dc] border-4 border-black relative;
+        box-shadow: 8px 8px 0px 0px rgba(0, 0, 0, 1);
         clip-path: polygon(0 8px,
                 8px 0,
                 calc(100% - 8px) 0,
@@ -43,8 +41,12 @@
     .cb-button {
         @apply px-8 py-3 font-bold uppercase tracking-wider transition-all;
         @apply bg-[#66c266] text-white border-4 border-black;
-        @apply shadow-[4px_4px_0px_0px_rgba(0, 0, 0, 1)];
-        @apply hover:shadow-[2px_2px_0px_0px_rgba(0, 0, 0, 1)] hover:translate-x-[2px] hover:translate-y-[2px];
+        box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
+    }
+    
+    .cb-button:hover {
+        @apply translate-x-[2px] translate-y-[2px];
+        box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 1);
     }
 
     @keyframes slide-bg {
@@ -69,13 +71,11 @@
         animation: slide-bg 2s linear infinite;
     }
 
-    /* Tape Card Style */
     .cb-tape-card {
         @apply bg-[#f5f5dc] border-2 border-black;
-        @apply shadow-[4px_4px_0px_0px_rgba(0, 0, 0, 1)];
+        box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
     }
 
-    /* Tape Header */
     .cb-tape-header {
         @apply bg-[#66c266] text-white p-3 font-bold flex justify-between items-center;
         @apply border-b-2 border-black;
@@ -85,7 +85,6 @@
         @apply bg-[#57b8d9];
     }
 
-    /* Input Styles */
     .cb-input {
         @apply w-full p-2 bg-white border-2 border-black;
         @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9];
@@ -98,20 +97,21 @@
         @apply font-semibold cursor-pointer;
     }
 
-    /* Secondary Button */
     .cb-button-secondary {
         @apply px-4 py-2 font-bold uppercase tracking-wider transition-all;
         @apply bg-[#57b8d9] text-white border-2 border-black;
-        @apply shadow-[2px_2px_0px_0px_rgba(0, 0, 0, 1)];
-        @apply hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px];
+        box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 1);
+    }
+    
+    .cb-button-secondary:hover {
+        @apply translate-x-[2px] translate-y-[2px];
+        box-shadow: none;
     }
 
-    /* Partner Tab Container */
     .cb-tab-container {
         @apply flex flex-wrap gap-2 p-2 bg-black/10 border-2 border-black;
     }
 
-    /* Partner Tab Button */
     .cb-partner-tab {
         @apply px-3 py-1 font-bold text-xs transition-all;
         @apply bg-[#e8e8d0] text-gray-700 border-2 border-black;
@@ -122,29 +122,23 @@
         @apply bg-[#b19cd9] text-white;
     }
 
-
-    /* Monster Select Styles */
     .cb-select-button {
         @apply w-full p-2 bg-[#f5f5dc] border-2 border-black text-left;
         @apply hover:bg-[#e8e8d0] transition-colors;
         @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9] focus:ring-offset-2;
     }
 
-    /* Monster Icon Container */
     .cb-monster-icon {
         @apply w-5 h-5 flex items-center justify-center flex-shrink-0;
     }
 
-    /* Dropdown Container */
     .cb-dropdown {
         @apply bg-[#f5f5dc] border-2 border-black;
-        @apply shadow-[4px_4px_0px_0px_rgba(0, 0, 0, 1)];
         @apply flex flex-col;
+        box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
         max-height: 200px;
-        /* Fixed height */
     }
 
-    /* Search Section */
     .cb-dropdown-search {
         @apply p-2 bg-[#f5f5dc] border-b border-black;
     }
@@ -155,13 +149,11 @@
         @apply focus:outline-none;
     }
 
-    /* Options Container */
     .cb-dropdown-options {
         @apply overflow-y-auto;
         flex: 1;
     }
 
-    /* Individual Option */
     .cb-dropdown-option {
         @apply p-1 px-2 hover:bg-[#b19cd9] hover:text-white cursor-pointer;
         @apply flex items-center gap-2 transition-colors;
@@ -172,7 +164,6 @@
         @apply brightness-0 invert;
     }
 
-    /* Scrollbar styling */
     .cb-dropdown-options::-webkit-scrollbar {
         width: 8px;
     }
@@ -188,6 +179,4 @@
     .cb-dropdown-options::-webkit-scrollbar-thumb:hover {
         @apply bg-gray-700;
     }
-
-    
 }
