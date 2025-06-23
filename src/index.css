@@ -4,20 +4,28 @@
     .cb-panel {
         @apply bg-[#f5f5dc] border-4 border-black relative;
         box-shadow: 8px 8px 0px 0px rgba(0, 0, 0, 1);
-        clip-path: polygon(0 8px,
-                8px 0,
-                calc(100% - 8px) 0,
-                100% 8px,
-                100% calc(100% - 8px),
-                calc(100% - 8px) 100%,
-                8px 100%,
-                0 calc(100% - 8px));
+        clip-path: polygon(
+            0 8px,
+            8px 0,
+            calc(100% - 8px) 0,
+            100% 8px,
+            100% calc(100% - 8px),
+            calc(100% - 8px) 100%,
+            8px 100%,
+            0 calc(100% - 8px)
+        );
     }
 
     .cb-header {
         @apply bg-[#b19cd9] text-white p-4 font-bold uppercase tracking-wider;
         background: linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%);
-        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 20px) 100%, 0 100%);
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - 8px),
+            calc(100% - 20px) 100%,
+            0 100%
+        );
     }
 
     .cb-tab {
@@ -43,13 +51,13 @@
         @apply bg-[#66c266] text-white border-4 border-black;
         box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
     }
-    
+
     .cb-button:hover {
         @apply translate-x-[2px] translate-y-[2px];
         box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 1);
     }
 
-    @keyframes slide-bg {
+    /* @keyframes slide-bg {
         0% {
             background-position: 0 0;
         }
@@ -57,9 +65,9 @@
         100% {
             background-position: 0 40px;
         }
-    }
+    } */
 
-    .checkered-bg {
+    /* .checkered-bg {
         background-image:
             linear-gradient(45deg, #4a1e5c 25%, transparent 25%),
             linear-gradient(-45deg, #4a1e5c 25%, transparent 25%),
@@ -69,7 +77,28 @@
         background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
         background-color: #2d1638;
         animation: slide-bg 2s linear infinite;
+    } */
+
+    @keyframes slide-bg {
+        0% {
+            background-position: 0 0;
+        }
+        100% {
+            background-position: 40px -40px;
+        }
     }
+
+    .checkered-bg {
+        background-image:
+          linear-gradient(45deg, #4a1e5c 25%, transparent 25%),
+          linear-gradient(-45deg, #4a1e5c 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #4a1e5c 75%),
+          linear-gradient(-45deg, transparent 75%, #4a1e5c 75%);
+        background-size: 40px 40px;
+        background-position: 0 0, 0 20px, 20px -20px, -20px 0;
+        background-color: #2d1638;
+        animation: slide-bg 2s linear infinite;
+      }
 
     .cb-tape-card {
         @apply bg-[#f5f5dc] border-2 border-black;
@@ -102,7 +131,7 @@
         @apply bg-[#57b8d9] text-white border-2 border-black;
         box-shadow: 2px 2px 0px 0px rgba(0, 0, 0, 1);
     }
-    
+
     .cb-button-secondary:hover {
         @apply translate-x-[2px] translate-y-[2px];
         box-shadow: none;
