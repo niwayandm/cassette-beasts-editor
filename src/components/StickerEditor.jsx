@@ -2,10 +2,17 @@ import React from "react";
 import { useRef, useState, useEffect } from "react";
 import { Listbox } from "@headlessui/react";
 import { moveList } from "../data/moveList";
+import { createPortal } from "react-dom";
 
 export default function StickerEditor({ stickers = [], onSave, onClose }) {
   const cardRefs = useRef([]);
-  const [localStickers, setLocalStickers] = useState([...stickers]);
+  const [localStickers, setLocalStickers] = useState(
+    stickers.map((s) =>
+      s && typeof s === "object"
+        ? { ...s }
+        : { sticker: "", rarity: 0, attributes: [] }
+    )
+  );
   const [searchQueries, setSearchQueries] = useState(stickers.map(() => ""));
 
   const handleUpdate = (index, field, value) => {
@@ -24,7 +31,7 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
 
   const handleAddSticker = () => {
     setLocalStickers((prev) => {
-      const updated = [...prev, { sticker: "", rarity: 1, attributes: [] }];
+      const updated = [...prev, { sticker: "", rarity: 0, attributes: [] }];
       setTimeout(() => {
         const lastRef = cardRefs.current[updated.length - 1];
         if (lastRef) {
@@ -49,8 +56,9 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
   const RarityToggle = ({ value, onChange }) => (
     <div className="flex gap-2">
       {[
-        { label: "Normal", val: 1 },
-        { label: "Bootleg", val: 2 }
+        { label: "Common", val: 0 },
+        { label: "Uncommon", val: 1 },
+        { label: "Rare", val: 2 },
       ].map(({ label, val }) => (
         <button
           key={val}
@@ -67,8 +75,8 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
   );
 
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-999 p-4">
+  return createPortal(
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-15 p-4">
       <div
         className="bg-[#f5f5dc] border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-5xl w-full max-h-[90vh] flex flex-col"
         style={{
@@ -99,7 +107,11 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
                 CANCEL
               </button>
               <button
-                onClick={() => onSave(localStickers)}
+                onClick={() => onSave(
+                  localStickers.map((s) =>
+                    s.sticker || s.attributes.length > 0 ? s : null
+                  )
+                )}
                 className="px-8 py-3 font-bold uppercase tracking-wider transition-all bg-[#66c266] text-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px]"
               >
                 SAVE
@@ -108,6 +120,11 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
           </div>
 
           {localStickers.map((sticker, i) => {
+            if (!sticker || typeof sticker !== "object") {
+              console.warn(`Sticker at index ${i} is invalid:`, sticker);
+              return null; // Skip rendering this broken entry
+            }
+
             const query = searchQueries[i] || "";
             const filteredMoves = Object.entries(moveList).filter(([_, name]) =>
               name.toLowerCase().includes(query.toLowerCase())
@@ -202,70 +219,76 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
                   </div>
 
                   {/* Attributes */}
-                  <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="text-sm font-bold uppercase">Attributes</label>
-                      <button
-                        onClick={() => {
-                          const updated = [...localStickers];
-                          updated[i].attributes = [...(updated[i].attributes || []), {
-                            template_path: "",
-                            stat_value: 0
-                          }];
-                          setLocalStickers(updated);
-                        }}
-                        className="text-[#b19cd9] hover:text-[#9b84c9] text-xs font-bold uppercase"
-                      >
-                        + ADD ATTRIBUTE
-                      </button>
-                    </div>
-
-                    {(sticker.attributes || []).map((attr, j) => (
-                      <div key={j} className="flex gap-2 items-center mb-2">
-                        <input
-                          type="text"
-                          value={attr.template_path || ""}
-                          onChange={(e) =>
-                            handleAttrChange(i, j, "template_path", e.target.value)
-                          }
-                          className="flex-1 p-2 bg-white border-2 border-black focus:outline-none focus:ring-2 focus:ring-[#b19cd9] font-semibold text-xs"
-                          placeholder="res://data/sticker_attributes/heal.tres"
-                        />
-                        <input
-                          type="number"
-                          value={
-                            attr.stat_value !== undefined ? attr.stat_value :
-                              attr.chance !== undefined ? attr.chance :
-                                ""
-                          }
-                          onChange={(e) => {
-                            const valueField = attr.stat_value !== undefined ? "stat_value" : "chance";
-                            const numValue = e.target.value === "" ? 0 : parseInt(e.target.value);
-                            handleAttrChange(i, j, valueField, numValue);
-                          }}
-                          className="w-20 p-2 bg-white border-2 border-black focus:outline-none focus:ring-2 focus:ring-[#b19cd9] font-semibold text-xs"
-                          placeholder="0"
-                        />
+                  {sticker.rarity > 0 && (
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="text-sm font-bold uppercase">Attributes</label>
                         <button
                           onClick={() => {
                             const updated = [...localStickers];
-                            updated[i].attributes.splice(j, 1);
+                            updated[i].attributes = [...(updated[i].attributes || []), {
+                              template_path: "",
+                              stat_value: 0
+                            }];
                             setLocalStickers(updated);
                           }}
-                          className="text-red-500 hover:text-red-700 font-bold"
-                          title="Remove"
+                          className="px-4 py-2 font-bold uppercase tracking-wider transition-all bg-[#57b8d9] text-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] text-xs"
                         >
-                          ✕
+                          ADD ATTRIBUTE
                         </button>
                       </div>
-                    ))}
-                  </div>
+
+                      {(sticker.attributes || []).map((attr, j) => (
+                        <div key={j} className="flex gap-2 items-center mb-2">
+                          <input
+                            type="text"
+                            value={attr.template_path || ""}
+                            onChange={(e) =>
+                              handleAttrChange(i, j, "template_path", e.target.value)
+                            }
+                            className="flex-1 p-2 bg-white border-2 border-black focus:outline-none focus:ring-2 focus:ring-[#b19cd9] font-semibold text-xs"
+                            placeholder="res://data/sticker_attributes/heal.tres"
+                          />
+                          <input
+                            type="number"
+                            value={
+                              attr.stat_value !== undefined ? attr.stat_value :
+                                attr.chance !== undefined ? attr.chance :
+                                  ""
+                            }
+                            onChange={(e) => {
+                              const valueField = attr.stat_value !== undefined ? "stat_value" : "chance";
+                              const numValue = e.target.value === "" ? 0 : parseInt(e.target.value);
+                              handleAttrChange(i, j, valueField, numValue);
+                            }}
+                            className="w-20 p-2 bg-white border-2 border-black focus:outline-none focus:ring-2 focus:ring-[#b19cd9] font-semibold text-xs"
+                            placeholder="0"
+                          />
+                          <button
+                            onClick={() => {
+                              const updated = [...localStickers];
+                              updated[i].attributes.splice(j, 1);
+                              setLocalStickers(updated);
+                            }}
+                            className="text-red-500 hover:text-red-700 font-bold"
+                            title="Remove"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {sticker.rarity === 0 && (
+                    <p className="text-xs italic text-gray-600">Common stickers do not support attributes.</p>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
