@@ -60,17 +60,29 @@ export default function App() {
               <span className="text-lg font-bold">LOAD SAVE FILE</span>
             </div>
             <div className="p-6">
-              <input
-                type="file"
-                accept=".gcpf"
-                onChange={handleFileUpload}
-                className="block w-full file:mr-4 file:py-3 file:px-6 file:rounded-none file:border-2 file:border-black
-                         file:text-sm file:font-bold file:bg-[#b19cd9] file:text-white file:uppercase
-                         hover:file:bg-[#9b84c9] cursor-pointer file:transition-colors"
-              />
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <input
+                  type="file"
+                  accept=".gcpf"
+                  onChange={handleFileUpload}
+                  className="block w-full file:mr-4 file:py-3 file:px-6 file:rounded-none file:border-2 file:border-black
+                           file:text-sm file:font-bold file:bg-[#b19cd9] file:text-white file:uppercase
+                           hover:file:bg-[#9b84c9] cursor-pointer file:transition-colors"
+                />
+                <button
+                  onClick={handleDownload}
+                  disabled={!jsonData}
+                  className="cb-button shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  DOWNLOAD SAVE
+                </button>
+              </div>
               {filename && (
                 <p className="mt-2 text-sm font-semibold">Loaded: {filename}</p>
               )}
+              <p className="mt-3 p-3 text-sm font-semibold text-white border-2 border-black bg-gradient-to-b from-[#b19cd9] to-[#9b84c9]">
+                REMINDER: Always back up your save file before editing! Edited saves can't be reverted and this editor is not guaranteed to be bug-free.
+              </p>
             </div>
           </div>
 
@@ -94,57 +106,27 @@ export default function App() {
                     className={`cb-tab ${tab === "party" ? "active" : ""}`}
                     onClick={() => setTab("party")}
                   >
-                    PARTY
+                    PARTY TAPES
                   </button>
                   <button
-                    className={`cb-tab ${tab === "raw" ? "active" : ""}`}
-                    onClick={() => setTab("raw")}
+                    className={`cb-tab ${tab === "partner" ? "active" : ""}`}
+                    onClick={() => setTab("partner")}
                   >
-                    RAW JSON
+                    PARTNER TAPES
                   </button>
                 </div>
               </div>
 
               {/* Content Panel */}
               <div className="cb-panel">
-                {tab === "party" && (
-                  <PartyEditor
-                    data={jsonData}
-                    onUpdate={(updated) => {
-                      setJsonData(updated);
-                      setJsonText(JSON.stringify(updated, null, 2));
-                    }}
-                  />
-                )}
-
-                {tab === "raw" && (
-                  <div className="p-6">
-                    <textarea
-                      value={jsonText}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        setJsonText(value);
-                        try {
-                          const parsed = JSON.parse(value);
-                          setJsonData(parsed);
-                        } catch {
-                          // silent error on invalid JSON
-                        }
-                      }}
-                      className="w-full h-96 p-4 bg-[#f5f5dc] border-2 border-black font-mono text-sm resize-y"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex justify-end">
-                <button
-                  onClick={handleDownload}
-                  className="cb-button"
-                >
-                  DOWNLOAD SAVE
-                </button>
+                <PartyEditor
+                  view={tab}
+                  data={jsonData}
+                  onUpdate={(updated) => {
+                    setJsonData(updated);
+                    setJsonText(JSON.stringify(updated, null, 2));
+                  }}
+                />
               </div>
             </>
           )}

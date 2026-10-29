@@ -14,7 +14,20 @@ const partnerNameMap = {
   sunny: "Sunny"
 };
 
-export default function PartyEditor({ data, onUpdate }) {
+const PartnerIcon = ({ id, className = "w-6 h-6" }) => {
+  const name = partnerNameMap[id];
+  if (!name) return null;
+  return (
+    <img
+      src={`/icons/partners/${name.toLowerCase()}.png`}
+      alt=""
+      className={`${className} object-cover border-2 border-black bg-[#e8e8d0] shrink-0`}
+      style={{ imageRendering: "auto" }}
+    />
+  );
+};
+
+export default function PartyEditor({ data, onUpdate, view = "party" }) {
   const [activePartner, setActivePartner] = useState(Object.keys(data?.party?.partners || {})[0] || null);
   const [editingStickers, setEditingStickers] = useState(null);
 
@@ -65,11 +78,12 @@ export default function PartyEditor({ data, onUpdate }) {
 
   return (
     <div className="space-y-6 p-6">
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* Player Panel */}
-        <div className="cb-panel col-span-12 xl:col-span-7">
+      <div>
+        {/* Party Panel */}
+        {view === "party" && (
+        <div className="cb-panel">
           <div className="cb-header">
-            <h3 className="text-xl font-bold">PLAYER TAPES</h3>
+            <h3 className="text-xl font-bold">PARTY TAPES</h3>
           </div>
 
           <div className="p-6 space-y-4">
@@ -116,8 +130,11 @@ export default function PartyEditor({ data, onUpdate }) {
           </div>
         </div>
 
+        )}
+
         {/* Partners Panel */}
-        <div className="cb-panel col-span-12 xl:col-span-5">
+        {view === "partner" && (
+        <div className="cb-panel">
           <div className="cb-header">
             <h3 className="text-xl font-bold">PARTNER TAPES</h3>
           </div>
@@ -133,7 +150,10 @@ export default function PartyEditor({ data, onUpdate }) {
                     onClick={() => setActivePartner(id)}
                     className={`cb-partner-tab ${activePartner === id ? "active" : ""}`}
                   >
-                    {displayName.toUpperCase()}
+                    <span className="flex items-center gap-2">
+                      <PartnerIcon id={id} />
+                      {displayName.toUpperCase()}
+                    </span>
                   </button>
                 );
               })}
@@ -141,11 +161,14 @@ export default function PartyEditor({ data, onUpdate }) {
 
             {/* Active Partner's Tapes */}
             {activePartner && partners[activePartner] && (
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {(partners[activePartner].tapes || []).map((tape, index) => (
                   <div key={`${activePartner}-${index}`} className="cb-tape-card">
                     <div className="cb-tape-header cb-tape-header-alt">
-                      <span className="font-bold">{(partnerNameMap[activePartner] || activePartner).toUpperCase()}'S TAPE</span>
+                      <span className="font-bold flex items-center gap-2">
+                        <PartnerIcon id={activePartner} className="w-8 h-8" />
+                        {(partnerNameMap[activePartner] || activePartner).toUpperCase()}'S TAPE
+                      </span>
                       <span className="text-sm">LVL {partners[activePartner].level || 1}</span>
                     </div>
 
@@ -184,6 +207,7 @@ export default function PartyEditor({ data, onUpdate }) {
             )}
           </div>
         </div>
+        )}
       </div>
 
       {editingStickers && (
