@@ -1,4 +1,3 @@
-import React from "react";
 import { useRef, useState, useEffect } from "react";
 import { Listbox } from "@headlessui/react";
 import { moveList } from "../data/moveList";
@@ -72,6 +71,33 @@ function SearchSelect({ value, onChange, options, placeholder }) {
   );
 }
 
+const rarityOptions = [
+  { label: "Common", val: 0 },
+  { label: "Uncommon", val: 1 },
+  { label: "Rare", val: 2 },
+];
+
+function RarityToggle({ value, onChange }) {
+  return (
+    <div className="flex gap-2">
+      {rarityOptions.map(({ label, val }) => (
+        <button
+          key={val}
+          type="button"
+          onClick={() => onChange(val)}
+          className={`px-4 py-1 rounded font-bold uppercase border-2 transition-all
+            ${value === val
+              ? "bg-[#b19cd9] text-white border-[#b19cd9]"
+              : "bg-white text-black border-black hover:bg-[#e8e8d0]"}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const moveOptions = Object.entries(moveList).map(([value, name]) => ({ value, name }));
 const attributeOptions = Object.entries(stickerAttributes).map(([value, { name }]) => ({ value, name }));
 const statusOptions = Object.fromEntries(
   Object.entries(statusAttributes).map(([path, { list }]) => [
@@ -80,23 +106,38 @@ const statusOptions = Object.fromEntries(
   ])
 );
 
+// Editor-only identity so cards survive add/remove; stripped again on save
+let nextStickerId = 0;
+const newStickerId = () => ++nextStickerId;
+const emptySticker = () => ({ _id: newStickerId(), sticker: "", rarity: 0, attributes: [] });
+
 export default function StickerEditor({ stickers = [], onSave, onClose }) {
-  const cardRefs = useRef([]);
-  const [localStickers, setLocalStickers] = useState(
+  const cardRefs = useRef(new Map());
+  const pendingScrollId = useRef(null);
+  const [localStickers, setLocalStickers] = useState(() =>
     stickers.map((s) =>
       s && typeof s === "object"
-        ? { ...s }
-        : { sticker: "", rarity: 0, attributes: [] }
+        ? { ...s, _id: newStickerId() }
+        : emptySticker()
     )
   );
-  const [searchQueries, setSearchQueries] = useState(stickers.map(() => ""));
-  const [collapsed, setCollapsed] = useState(stickers.map(() => true));
+  const [collapsed, setCollapsed] = useState(() => new Set(localStickers.map((s) => s._id)));
   const [animating, setAnimating] = useState(null);
 
-  const toggleCollapsed = (index) => {
-    setCollapsed((prev) => prev.map((c, i) => (i === index ? !c : c)));
+  useEffect(() => {
+    if (pendingScrollId.current === null) return;
+    cardRefs.current.get(pendingScrollId.current)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    pendingScrollId.current = null;
+  }, [localStickers]);
+
+  const toggleCollapsed = (id) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
     // Keep the body clipped while it animates so dropdowns don't poke out mid-transition
-    setAnimating(index);
+    setAnimating(id);
     setTimeout(() => setAnimating(null), 300);
   };
 
@@ -144,63 +185,27 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
     updateAttrs(index, (attrs) => attrs.map((a, j) => (j === attrIndex ? { ...a, [field]: value } : a)));
   };
 
+  const handleAddSticker = () => {
+    const sticker = emptySticker();
+    pendingScrollId.current = sticker._id;
+    setLocalStickers((prev) => [...prev, sticker]);
+  };
+
+  const handleRemoveSticker = (index) => {
+    setLocalStickers((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSave = () => {
     onSave(
-      localStickers.map((s) => {
+      localStickers.map((sticker) => {
+        const s = { ...sticker };
+        delete s._id;
         // Common stickers can't carry attributes, and an attribute with no type is just a blank row
         const attributes = s.rarity > 0 ? (s.attributes ?? []).filter((a) => a.template_path) : [];
         return s.sticker || attributes.length > 0 ? { ...s, attributes } : null;
       })
     );
   };
-
-  const handleAddSticker = () => {
-    setLocalStickers((prev) => {
-      const updated = [...prev, { sticker: "", rarity: 0, attributes: [] }];
-      setTimeout(() => {
-        const lastRef = cardRefs.current[updated.length - 1];
-        if (lastRef) {
-          lastRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 0);
-      return updated;
-    });
-    setSearchQueries((prev) => [...prev, ""]);
-    setCollapsed((prev) => [...prev, false]);
-  };
-
-  const handleRemoveSticker = (index) => {
-    const updated = [...localStickers];
-    updated.splice(index, 1);
-    const updatedQueries = [...searchQueries];
-    updatedQueries.splice(index, 1);
-    setLocalStickers(updated);
-    setSearchQueries(updatedQueries);
-    setCollapsed((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  // Rarity toggle
-  const RarityToggle = ({ value, onChange }) => (
-    <div className="flex gap-2">
-      {[
-        { label: "Common", val: 0 },
-        { label: "Uncommon", val: 1 },
-        { label: "Rare", val: 2 },
-      ].map(({ label, val }) => (
-        <button
-          key={val}
-          onClick={() => onChange(val)}
-          className={`px-4 py-1 rounded font-bold uppercase border-2 transition-all
-            ${value === val
-              ? "bg-[#b19cd9] text-white border-[#b19cd9]"
-              : "bg-white text-black border-black hover:bg-[#e8e8d0]"}`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-
 
   return createPortal(
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-15 p-4">
@@ -243,41 +248,30 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
           </div>
 
           {localStickers.map((sticker, i) => {
-            if (!sticker || typeof sticker !== "object") {
-              console.warn(`Sticker at index ${i} is invalid:`, sticker);
-              return null; // Skip rendering this broken entry
-            }
-
-            const query = searchQueries[i] || "";
-            const filteredMoves = Object.entries(moveList).filter(([_, name]) =>
-              name.toLowerCase().includes(query.toLowerCase())
-            );
-            const setQuery = (val) => {
-              const updated = [...searchQueries];
-              updated[i] = val;
-              setSearchQueries(updated);
-            };
-
-            if (!cardRefs.current[i]) cardRefs.current[i] = React.createRef();
+            const id = sticker._id;
+            const isCollapsed = collapsed.has(id);
 
             return (
               <div
-                key={i}
-                ref={cardRefs.current[i]}
+                key={id}
+                ref={(el) => {
+                  if (el) cardRefs.current.set(id, el);
+                  else cardRefs.current.delete(id);
+                }}
                 className="bg-[#e8e8d0] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-4"
               >
                 <div
-                  onClick={() => toggleCollapsed(i)}
-                  className={`bg-[#9b84c9] text-white p-3 font-bold flex justify-between items-center cursor-pointer select-none border-black transition-[border-width] ${collapsed[i] ? "border-b-0" : "border-b-2"}`}
+                  onClick={() => toggleCollapsed(id)}
+                  className={`bg-[#9b84c9] text-white p-3 font-bold flex justify-between items-center cursor-pointer select-none border-black transition-[border-width] ${isCollapsed ? "border-b-0" : "border-b-2"}`}
                 >
                   <span className="font-bold flex items-center gap-2 min-w-0">
                     <span
-                      className={`text-xs transition-transform duration-300 ${collapsed[i] ? "-rotate-90" : ""}`}
+                      className={`text-xs transition-transform duration-300 ${isCollapsed ? "-rotate-90" : ""}`}
                     >
                       ▼
                     </span>
                     <span>STICKER {i + 1}</span>
-                    {collapsed[i] && (
+                    {isCollapsed && (
                       <span className="truncate text-xs uppercase font-semibold opacity-80">
                         {moveList[sticker.sticker] ? `· ${moveList[sticker.sticker]}` : ""}
                       </span>
@@ -295,63 +289,19 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
                 </div>
 
                 <div
-                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${collapsed[i] ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}
+                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isCollapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}
                 >
-                <div className={`min-h-0 ${collapsed[i] || animating === i ? "overflow-hidden" : ""}`}>
+                <div className={`min-h-0 ${isCollapsed || animating === id ? "overflow-hidden" : ""}`}>
                 <div className="p-4 space-y-4">
                   {/* Move Selection */}
                   <div>
                     <label className="block text-sm font-bold uppercase mb-2">Move Name</label>
-                    <Listbox
+                    <SearchSelect
                       value={sticker.sticker}
-                      onChange={(val) => {
-                        handleUpdate(i, "sticker", val);
-                        setQuery("");
-                      }}
-                    >
-                      <div className="relative">
-                        <Listbox.Button className="w-full p-2 bg-[#f5f5dc] border-2 border-black text-left hover:bg-[#e8e8d0] transition-colors focus:outline-none flex justify-between items-center">
-                          <span className="font-bold uppercase text-sm">
-                            {moveList[sticker.sticker] || "-- SELECT MOVE --"}
-                          </span>
-                          <span className="text-xs">▼</span>
-                        </Listbox.Button>
-
-                        <Listbox.Options className="absolute z-10 mt-1 w-full bg-[#f5f5dc] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col" style={{ maxHeight: '200px' }}>
-                          <div className="p-2 bg-[#f5f5dc] border-b border-black">
-                            <input
-                              type="text"
-                              value={query}
-                              onChange={(e) => setQuery(e.target.value)}
-                              className="w-full p-1 bg-[#e8e8d0] border border-black placeholder-gray-600 text-sm uppercase focus:outline-none"
-                              placeholder="SEARCH..."
-                            />
-                          </div>
-
-                          <div className="overflow-y-auto" style={{ maxHeight: '150px' }}>
-                            {filteredMoves.length === 0 ? (
-                              <div className="p-2 text-center text-gray-600 text-xs uppercase">
-                                NO MATCHES
-                              </div>
-                            ) : (
-                              filteredMoves.map(([path, name]) => (
-                                <Listbox.Option key={path} value={path}>
-                                  {({ selected, active }) => (
-                                    <li
-                                      className={`p-1 px-2 cursor-pointer text-sm uppercase font-bold transition-colors
-                                        ${active ? "bg-[#b19cd9] text-white" : ""}
-                                        ${selected ? "text-[#b19cd9]" : ""}`}
-                                    >
-                                      {name}
-                                    </li>
-                                  )}
-                                </Listbox.Option>
-                              ))
-                            )}
-                          </div>
-                        </Listbox.Options>
-                      </div>
-                    </Listbox>
+                      onChange={(val) => handleUpdate(i, "sticker", val)}
+                      options={moveOptions}
+                      placeholder="-- SELECT MOVE --"
+                    />
                   </div>
 
                   {/* Rarity */}
