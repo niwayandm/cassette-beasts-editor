@@ -7,16 +7,15 @@ const isArchangelForm = (path) => path.includes("archangel");
 const getIconPath = (path) =>
   `/icons/${isArchangelForm(path) ? "archangels" : "species"}/${monsterForms[path]}.png`;
 
-// Species have an idle animation (GIF) plus a still of its first frame; archangels only have a static icon
+// Idle GIF and still frame, archangels only have an icon
 const getSpriteSources = (path, animate) => {
   if (isArchangelForm(path)) return [getIconPath(path)];
   const idle = `/icons/species-idle/${monsterForms[path]}`;
   return [animate ? `${idle}.gif` : `${idle}.png`, getIconPath(path)];
 };
 
-// Species sprites are pixel art, so they are scaled by whole numbers to stay crisp
-// (and smoothly shrunk if they are bigger than the box). Archangel icons are just fitted to the box.
-function FormImage({ path, box, animate = false }) {
+// Whole-number scaling keeps pixel art crisp
+export function FormImage({ path, box, animate = false }) {
   const [size, setSize] = useState(null);
   const [sourceIndex, setSourceIndex] = useState(0);
   const sources = getSpriteSources(path, animate);
@@ -77,23 +76,23 @@ function MonsterPicker({ value, onSelect, onClose }) {
   return createPortal(
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onMouseDown={onClose}>
       <div
-        className="bg-[#f5f5dc] border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-5xl w-full max-h-[90vh] flex flex-col"
+        className="bg-[#ffffff] border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-5xl w-full max-h-[90vh] flex flex-col"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div
-          className="text-white p-4 font-bold uppercase tracking-wider"
-          style={{ background: "linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%)" }}
+          className="text-white p-4 font-bold uppercase tracking-wider font-game"
+          style={{ backgroundColor: "#ab75e8" }}
         >
           <h2 className="text-xl font-bold">SELECT MONSTER FORM</h2>
         </div>
 
-        <div className="p-4 border-b-2 border-black bg-[#e8e8d0]">
+        <div className="p-4 border-b-2 border-black bg-[#ebebeb]">
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full p-2 bg-[#f5f5dc] border-2 border-black placeholder-gray-600 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#b19cd9]"
+            className="w-full p-2 bg-[#ffffff] border-2 border-black placeholder-gray-600 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#ab75e8]"
             placeholder="SEARCH..."
           />
         </div>
@@ -115,10 +114,10 @@ function MonsterPicker({ value, onSelect, onClose }) {
                   onBlur={() => setHovered(null)}
                   className={`p-2 flex flex-col items-center gap-1 border-2 border-black transition-colors ${
                     path === value
-                      ? "bg-[#b19cd9] text-white"
+                      ? "bg-[#ab75e8] text-white"
                       : isArchangelForm(path)
                         ? "bg-[#f3dc8f] hover:bg-[#ebcf73]"
-                        : "bg-[#e8e8d0] hover:bg-[#d8d8c0]"
+                        : "bg-[#ebebeb] hover:bg-[#d9d9d9]"
                   }`}
                 >
                   <FormImage path={path} box={100} animate={path === hovered} />
@@ -143,13 +142,19 @@ function MonsterPicker({ value, onSelect, onClose }) {
   );
 }
 
-export default function MonsterSelect({ value, onChange }) {
+// Compact: button only
+export default function MonsterSelect({ value, onChange, compact = false }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
+      {compact ? (
+        <button onClick={() => setIsOpen(true)} className="cb-button-secondary w-full">
+          CHANGE FORM
+        </button>
+      ) : (
       <div className="flex items-center gap-4">
-        <div className={`shrink-0 border-2 border-black ${value && isArchangelForm(value) ? "bg-[#f3dc8f]" : "bg-[#e8e8d0]"}`}>
+        <div className={`shrink-0 border-2 border-black ${value && isArchangelForm(value) ? "bg-[#f3dc8f]" : "bg-[#ebebeb]"}`}>
           {value ? (
             <FormImage path={value} box={128} animate />
           ) : (
@@ -167,6 +172,7 @@ export default function MonsterSelect({ value, onChange }) {
           </button>
         </div>
       </div>
+      )}
 
       {isOpen && (
         <MonsterPicker

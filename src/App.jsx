@@ -45,7 +45,7 @@ export default function App() {
       {/* Animated checkered background */}
       <div className="absolute inset-0 checkered-bg"></div>
       
-      <div className="relative z-10 p-8">
+      <div className="relative z-10 p-3 sm:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
           {/* Title Panel */}
           <div className="cb-panel">
@@ -59,15 +59,15 @@ export default function App() {
             <div className="cb-header">
               <span className="text-lg font-bold">LOAD SAVE FILE</span>
             </div>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <input
                   type="file"
                   accept=".gcpf"
                   onChange={handleFileUpload}
                   className="block w-full file:mr-4 file:py-3 file:px-6 file:rounded-none file:border-2 file:border-black
-                           file:text-sm file:font-bold file:bg-[#b19cd9] file:text-white file:uppercase
-                           hover:file:bg-[#9b84c9] cursor-pointer file:transition-colors"
+                           file:text-sm file:font-bold file:bg-[#ab75e8] file:text-white file:uppercase
+                           hover:file:bg-[#9566cc] cursor-pointer file:transition-colors"
                 />
                 <button
                   onClick={handleDownload}
@@ -80,7 +80,7 @@ export default function App() {
               {filename && (
                 <p className="mt-2 text-sm font-semibold">Loaded: {filename}</p>
               )}
-              <p className="mt-3 p-3 text-sm font-semibold text-white border-2 border-black bg-gradient-to-b from-[#b19cd9] to-[#9b84c9]">
+              <p className="mt-3 p-3 text-sm font-semibold text-white border-2 border-black bg-[#ab75e8]">
                 REMINDER: Always back up your save file before editing! Edited saves can't be reverted and this editor is not guaranteed to be bug-free.
               </p>
             </div>
@@ -118,7 +118,7 @@ export default function App() {
               </div>
 
               {/* Content Panel */}
-              <div className="cb-panel">
+              <div className="cb-panel bg-white">
                 <PartyEditor
                   view={tab}
                   data={jsonData}

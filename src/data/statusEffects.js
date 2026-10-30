@@ -1,5 +1,5 @@
-// Statuses that the buff_user / debuff_target sticker attributes can roll, in the game's own list order.
-// The game gives the first three entries of each list an amount of 1; every other status gets 3.
+// Statuses for buff_user / debuff_target, in the game's list order
+// First three of each list get amount 1, the rest 3
 export const buffStatuses = [
     { path: "res://data/status_effects/cottoned_on.tres", icon: "/icons/status/cottoned_on.png", name: "Cottoned On", description: "For the next round, moves that target a character who has Cottoned On are guaranteed to miss." },
     { path: "res://data/status_effects/parry_stance.tres", icon: "/icons/status/parry_stance.png", name: "Parry Stance", description: "Characters with Parry Stance reflect damage from the next melee attack they receive back onto the attacker." },
@@ -49,7 +49,7 @@ export const defaultStatusAmount = (list, path) => {
     return index >= 0 && index < 3 ? 1 : 3;
 };
 
-// Attributes that carry a status, and the field that holds it
+// Attributes with a status field
 export const statusAttributes = {
     "res://data/sticker_attributes/buff_user.tres": { field: "buff", list: buffStatuses },
     "res://data/sticker_attributes/debuff_target.tres": { field: "debuff", list: debuffStatuses },

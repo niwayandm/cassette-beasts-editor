@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
+/* Condensed UI font, similar to the game's */
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+}
+
+@theme {
+    --font-game: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
 @layer components {
     .cb-panel {
-        @apply bg-[#f5f5dc] border-4 border-black relative;
+        @apply bg-[#ffffff] border-4 border-black relative;
         box-shadow: 8px 8px 0px 0px rgba(0, 0, 0, 1);
-        clip-path: polygon(
-            0 8px,
-            8px 0,
-            calc(100% - 8px) 0,
-            100% 8px,
-            100% calc(100% - 8px),
-            calc(100% - 8px) 100%,
-            8px 100%,
-            0 calc(100% - 8px)
-        );
     }
 
     .cb-header {
-        @apply bg-[#b19cd9] text-white p-4 font-bold uppercase tracking-wider;
-        background: linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%);
+        @apply bg-[#ab75e8] text-white p-4 font-bold uppercase tracking-wider font-game;
         clip-path: polygon(
             0 0,
             100% 0,
@@ -29,8 +31,8 @@
     }
 
     .cb-tab {
-        @apply flex-1 py-4 px-6 font-bold uppercase tracking-wider transition-all;
-        @apply bg-[#e8e8d0] text-gray-700 border-r-4 border-black;
+        @apply flex-1 py-4 px-6 font-bold uppercase tracking-wider transition-all font-game;
+        @apply bg-[#ebebeb] text-gray-700 border-r-4 border-black;
     }
 
     .cb-tab:last-child {
@@ -38,12 +40,11 @@
     }
 
     .cb-tab.active {
-        @apply bg-[#b19cd9] text-white;
-        background: linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%);
+        @apply bg-[#ab75e8] text-white;
     }
 
     .cb-tab:hover:not(.active) {
-        @apply bg-[#d8d8c0];
+        @apply bg-[#d9d9d9];
     }
 
     .cb-button {
@@ -90,18 +91,18 @@
 
     .checkered-bg {
         background-image:
-          linear-gradient(45deg, #4a1e5c 25%, transparent 25%),
-          linear-gradient(-45deg, #4a1e5c 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #4a1e5c 75%),
-          linear-gradient(-45deg, transparent 75%, #4a1e5c 75%);
+          linear-gradient(45deg, #332244 25%, transparent 25%),
+          linear-gradient(-45deg, #332244 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #332244 75%),
+          linear-gradient(-45deg, transparent 75%, #332244 75%);
         background-size: 40px 40px;
         background-position: 0 0, 0 20px, 20px -20px, -20px 0;
-        background-color: #2d1638;
+        background-color: #2b1c39;
         animation: slide-bg 2s linear infinite;
       }
 
     .cb-tape-card {
-        @apply bg-[#f5f5dc] border-2 border-black;
+        @apply bg-[#ffffff] border-2 border-black;
         box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
     }
 
@@ -116,13 +117,13 @@
 
     .cb-input {
         @apply w-full p-2 bg-white border-2 border-black;
-        @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9];
+        @apply focus:outline-none focus:ring-2 focus:ring-[#ab75e8];
         @apply font-semibold;
     }
 
     .cb-select {
         @apply w-full p-2 bg-white border-2 border-black;
-        @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9];
+        @apply focus:outline-none focus:ring-2 focus:ring-[#ab75e8];
         @apply font-semibold cursor-pointer;
     }
 
@@ -143,18 +144,18 @@
 
     .cb-partner-tab {
         @apply px-3 py-1 font-bold text-xs transition-all;
-        @apply bg-[#e8e8d0] text-gray-700 border-2 border-black;
-        @apply hover:bg-[#d8d8c0];
+        @apply bg-[#ebebeb] text-gray-700 border-2 border-black;
+        @apply hover:bg-[#d9d9d9];
     }
 
     .cb-partner-tab.active {
-        @apply bg-[#b19cd9] text-white;
+        @apply bg-[#ab75e8] text-white;
     }
 
     .cb-select-button {
-        @apply w-full p-2 bg-[#f5f5dc] border-2 border-black text-left;
-        @apply hover:bg-[#e8e8d0] transition-colors;
-        @apply focus:outline-none focus:ring-2 focus:ring-[#b19cd9] focus:ring-offset-2;
+        @apply w-full p-2 bg-[#ffffff] border-2 border-black text-left;
+        @apply hover:bg-[#ebebeb] transition-colors;
+        @apply focus:outline-none focus:ring-2 focus:ring-[#ab75e8] focus:ring-offset-2;
     }
 
     .cb-monster-icon {
@@ -162,18 +163,18 @@
     }
 
     .cb-dropdown {
-        @apply bg-[#f5f5dc] border-2 border-black;
+        @apply bg-[#ffffff] border-2 border-black;
         @apply flex flex-col;
         box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
         max-height: 200px;
     }
 
     .cb-dropdown-search {
-        @apply p-2 bg-[#f5f5dc] border-b border-black;
+        @apply p-2 bg-[#ffffff] border-b border-black;
     }
 
     .cb-search-input {
-        @apply w-full p-1 bg-[#e8e8d0] border border-black;
+        @apply w-full p-1 bg-[#ebebeb] border border-black;
         @apply placeholder-gray-600 text-sm uppercase;
         @apply focus:outline-none;
     }
@@ -184,7 +185,7 @@
     }
 
     .cb-dropdown-option {
-        @apply p-1 px-2 hover:bg-[#b19cd9] hover:text-white cursor-pointer;
+        @apply p-1 px-2 hover:bg-[#ab75e8] hover:text-white cursor-pointer;
         @apply flex items-center gap-2 transition-colors;
         @apply text-sm uppercase;
     }
@@ -198,7 +199,7 @@
     }
 
     .cb-dropdown-options::-webkit-scrollbar-track {
-        @apply bg-[#e8e8d0];
+        @apply bg-[#ebebeb];
     }
 
     .cb-dropdown-options::-webkit-scrollbar-thumb {

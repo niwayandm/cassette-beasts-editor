@@ -1,6 +1,7 @@
 import { useState, Fragment } from "react";
 import MonsterSelect from "./MonsterSelect";
 import StickerEditor from "./StickerEditor";
+import TapeCard from "./TapeCard";
 
 const partnerNameMap = {
   kayleigh: "Kayleigh",
@@ -21,11 +22,56 @@ const PartnerIcon = ({ id, className = "w-6 h-6" }) => {
     <img
       src={`/icons/partners/${name.toLowerCase()}.png`}
       alt=""
-      className={`${className} object-cover border-2 border-black bg-[#e8e8d0] shrink-0`}
+      className={`${className} object-cover border-2 border-black bg-[#ebebeb] shrink-0`}
       style={{ imageRendering: "auto" }}
     />
   );
 };
+
+// Level of the character or partner
+function LevelField({ value, onChange, label }) {
+  const [draft, setDraft] = useState(null);
+
+  return (
+    <label className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+      {label}
+      <input
+        type="number"
+        min="1"
+        max="100"
+        value={draft ?? value}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const level = parseInt(e.target.value);
+          if (!Number.isNaN(level)) onChange(Math.min(100, Math.max(1, level)));
+        }}
+        onBlur={() => setDraft(null)}
+        className="w-16 sm:w-20 px-2 py-1 bg-white text-black border-2 border-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-white"
+      />
+    </label>
+  );
+}
+
+// Cassette with its actions
+function TapeSlot({ tape, onChangeForm, onEditStickers }) {
+  return (
+    <div className="@container px-1 sm:px-3 pb-6">
+      <TapeCard
+        form={tape.form}
+        grade={tape.grade}
+        favorite={tape.favorite}
+        types={tape.type_override?.length ? tape.type_override : tape.type_native || []}
+      />
+
+      <div className="mt-6 grid grid-cols-1 @[20rem]:grid-cols-2 gap-3">
+        <MonsterSelect compact value={tape.form || ""} onChange={onChangeForm} />
+        <button onClick={onEditStickers} className="cb-button-secondary w-full">
+          EDIT STICKERS
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function PartyEditor({ data, onUpdate, view = "party" }) {
   const [activePartner, setActivePartner] = useState(Object.keys(data?.party?.partners || {})[0] || null);
@@ -77,54 +123,25 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-2 sm:p-6">
       <div>
         {/* Party Panel */}
         {view === "party" && (
-        <div className="cb-panel">
-          <div className="cb-header">
-            <h3 className="text-xl font-bold">PARTY TAPES</h3>
+        <div className="cb-panel bg-white">
+          <div className="cb-header flex items-center justify-between gap-4">
+            <h3 className="text-lg sm:text-xl font-bold whitespace-nowrap">PARTY TAPES</h3>
+            <LevelField label="Lvl" value={player.level || 1} onChange={(level) => handleLevelChange("player", level)} />
           </div>
 
-          <div className="p-6 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-3 sm:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
               {playerTapes.map((tape, index) => (
-                <div key={`player-${index}`} className="cb-tape-card">
-                  <div className="cb-tape-header">
-                    <span className="font-bold">TAPE {index + 1}</span>
-                    <span className="text-sm">LVL {player.level || 1}</span>
-                  </div>
-
-                  <div className="p-4 space-y-4">
-                    <div>
-                      <label className="block text-sm font-bold uppercase mb-1">Monster Form</label>
-                      <MonsterSelect
-                        value={tape.form || ""}
-                        onChange={(val) => handleChange("player", index, "form", val)}
-                        className="cb-select"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold uppercase mb-1">Level</label>
-                      <input
-                        type="number"
-                        value={player.level || 1}
-                        onChange={(e) => handleLevelChange("player", parseInt(e.target.value))}
-                        className="cb-input"
-                        min="1"
-                        max="100"
-                      />
-                    </div>
-
-                    <button
-                      onClick={() => openStickerEditor("player", index)}
-                      className="cb-button-secondary w-full"
-                    >
-                      EDIT STICKERS
-                    </button>
-                  </div>
-                </div>
+                <TapeSlot
+                  key={`player-${index}`}
+                  tape={tape}
+                  onChangeForm={(val) => handleChange("player", index, "form", val)}
+                  onEditStickers={() => openStickerEditor("player", index)}
+                />
               ))}
             </div>
           </div>
@@ -134,12 +151,19 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
 
         {/* Partners Panel */}
         {view === "partner" && (
-        <div className="cb-panel">
-          <div className="cb-header">
-            <h3 className="text-xl font-bold">PARTNER TAPES</h3>
+        <div className="cb-panel bg-white">
+          <div className="cb-header flex items-center justify-between gap-4">
+            <h3 className="text-lg sm:text-xl font-bold whitespace-nowrap">PARTNER TAPES</h3>
+            {activePartner && partners[activePartner] && (
+              <LevelField
+                label="Lvl"
+                value={partners[activePartner].level || 1}
+                onChange={(level) => handleLevelChange(activePartner, level)}
+              />
+            )}
           </div>
 
-          <div className="p-6">
+          <div className="p-3 sm:p-6">
             {/* Partner Tabs */}
             <div className="cb-tab-container mb-4">
               {Object.keys(partners).map((id) => {
@@ -161,48 +185,17 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
 
             {/* Active Partner's Tapes */}
             {activePartner && partners[activePartner] && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {(partners[activePartner].tapes || []).map((tape, index) => (
-                  <div key={`${activePartner}-${index}`} className="cb-tape-card">
-                    <div className="cb-tape-header cb-tape-header-alt">
-                      <span className="font-bold flex items-center gap-2">
-                        <PartnerIcon id={activePartner} className="w-8 h-8" />
-                        {(partnerNameMap[activePartner] || activePartner).toUpperCase()}'S TAPE
-                      </span>
-                      <span className="text-sm">LVL {partners[activePartner].level || 1}</span>
-                    </div>
-
-                    <div className="p-4 space-y-4">
-                      <div>
-                        <label className="block text-sm font-bold uppercase mb-1">Monster Form</label>
-                        <MonsterSelect
-                          value={tape.form || ""}
-                          onChange={(val) => handleChange(activePartner, index, "form", val)}
-                          className="cb-select"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-bold uppercase mb-1">Level</label>
-                        <input
-                          type="number"
-                          value={partners[activePartner].level || 1}
-                          onChange={(e) => handleLevelChange(activePartner, parseInt(e.target.value))}
-                          className="cb-input"
-                          min="1"
-                          max="100"
-                        />
-                      </div>
-
-                      <button
-                        onClick={() => openStickerEditor(activePartner, index)}
-                        className="cb-button-secondary w-full"
-                      >
-                        EDIT STICKERS
-                      </button>
-                    </div>
-                  </div>
-                ))}
+              <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
+                  {(partners[activePartner].tapes || []).map((tape, index) => (
+                    <TapeSlot
+                      key={`${activePartner}-${index}`}
+                      tape={tape}
+                      onChangeForm={(val) => handleChange(activePartner, index, "form", val)}
+                      onEditStickers={() => openStickerEditor(activePartner, index)}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </div>

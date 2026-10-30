@@ -1,7 +1,7 @@
 const P = "res://data/sticker_attributes/";
 
-// value: "stat_value" | "chance" | null (flag attribute with no number)
-// range: [min, max] percent a sticker can normally roll in-game (from the wiki), or null
+// value: "stat_value", "chance" or null (flag)
+// range: normal in-game roll [min, max] %, or null
 const entries = [
     ["alt_attack_max_hp", "Alternative Attack Max HP", null, "Damage based on Max HP if higher", null],
     ["alt_attack_matk", "Alternative Attack Melee Attack", null, "Damage based on Melee Attack if higher", null],

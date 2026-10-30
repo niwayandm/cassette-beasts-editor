@@ -22,7 +22,7 @@ function SearchSelect({ value, onChange, options, placeholder }) {
       }}
     >
       <div className="relative flex-1">
-        <Listbox.Button className="w-full p-2 bg-[#f5f5dc] border-2 border-black text-left hover:bg-[#e8e8d0] transition-colors focus:outline-none flex justify-between items-center">
+        <Listbox.Button className="w-full p-2 bg-[#ffffff] border-2 border-black text-left hover:bg-[#ebebeb] transition-colors focus:outline-none flex justify-between items-center">
           <span className="flex items-center gap-2 min-w-0">
             {selected?.icon && <img src={selected.icon} alt="" className="h-5 w-5 object-contain shrink-0" />}
             <span className="font-bold uppercase text-xs truncate">
@@ -32,13 +32,13 @@ function SearchSelect({ value, onChange, options, placeholder }) {
           <span className="text-xs">▼</span>
         </Listbox.Button>
 
-        <Listbox.Options className="absolute z-10 mt-1 w-full bg-[#f5f5dc] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col" style={{ maxHeight: '200px' }}>
-          <div className="p-2 bg-[#f5f5dc] border-b border-black">
+        <Listbox.Options className="absolute z-10 mt-1 w-full bg-[#ffffff] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col" style={{ maxHeight: '200px' }}>
+          <div className="p-2 bg-[#ffffff] border-b border-black">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full p-1 bg-[#e8e8d0] border border-black placeholder-gray-600 text-sm uppercase focus:outline-none"
+              className="w-full p-1 bg-[#ebebeb] border border-black placeholder-gray-600 text-sm uppercase focus:outline-none"
               placeholder="SEARCH..."
             />
           </div>
@@ -54,8 +54,8 @@ function SearchSelect({ value, onChange, options, placeholder }) {
                   {({ selected, active }) => (
                     <li
                       className={`p-1 px-2 cursor-pointer text-sm uppercase font-bold transition-colors
-                        ${active ? "bg-[#b19cd9] text-white" : ""}
-                        ${selected ? "text-[#b19cd9]" : ""} ${icon ? "flex items-center gap-2" : ""}`}
+                        ${active ? "bg-[#ab75e8] text-white" : ""}
+                        ${selected ? "text-[#ab75e8]" : ""} ${icon ? "flex items-center gap-2" : ""}`}
                     >
                       {icon && <img src={icon} alt="" className="h-5 w-5 object-contain shrink-0" />}
                       {name}
@@ -85,10 +85,10 @@ function RarityToggle({ value, onChange }) {
           key={val}
           type="button"
           onClick={() => onChange(val)}
-          className={`px-4 py-1 rounded font-bold uppercase border-2 transition-all
+          className={`px-4 py-1 font-bold uppercase border-2 transition-all
             ${value === val
-              ? "bg-[#b19cd9] text-white border-[#b19cd9]"
-              : "bg-white text-black border-black hover:bg-[#e8e8d0]"}`}
+              ? "bg-[#ab75e8] text-white border-[#ab75e8]"
+              : "bg-white text-black border-black hover:bg-[#ebebeb]"}`}
         >
           {label}
         </button>
@@ -106,7 +106,7 @@ const statusOptions = Object.fromEntries(
   ])
 );
 
-// Editor-only identity so cards survive add/remove; stripped again on save
+// Editor-only id for card keys, removed on save
 let nextStickerId = 0;
 const newStickerId = () => ++nextStickerId;
 const emptySticker = () => ({ _id: newStickerId(), sticker: "", rarity: 0, attributes: [] });
@@ -136,7 +136,7 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
       if (!next.delete(id)) next.add(id);
       return next;
     });
-    // Keep the body clipped while it animates so dropdowns don't poke out mid-transition
+    // Clip the body during the animation
     setAnimating(id);
     setTimeout(() => setAnimating(null), 300);
   };
@@ -167,7 +167,7 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
     const next = {
       template_path: path,
       ...(valueField ? { [valueField]: 0 } : {}),
-      // Status attributes are only valid with a status, so start on the first one in the game's list
+      // Start on the first status in the game's list
       ...(status
         ? { [status.field]: status.list[0].path, amount: defaultStatusAmount(status.list, status.list[0].path) }
         : {}),
@@ -200,7 +200,7 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
       localStickers.map((sticker) => {
         const s = { ...sticker };
         delete s._id;
-        // Common stickers can't carry attributes, and an attribute with no type is just a blank row
+        // Drop attributes on Common and blank attribute rows
         const attributes = s.rarity > 0 ? (s.attributes ?? []).filter((a) => a.template_path) : [];
         return s.sticker || attributes.length > 0 ? { ...s, attributes } : null;
       })
@@ -210,14 +210,10 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
   return createPortal(
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-15 p-4">
       <div
-        className="bg-[#f5f5dc] border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-5xl w-full max-h-[90vh] flex flex-col"
-        style={{
-          clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
-        }}
+        className="bg-[#ffffff] border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-5xl w-full max-h-[90vh] flex flex-col"
       >
-        <div className="bg-[#b19cd9] text-white p-4 font-bold uppercase tracking-wider"
+        <div className="bg-[#ab75e8] text-white p-4 font-bold uppercase tracking-wider font-game"
           style={{
-            background: 'linear-gradient(to bottom, #b19cd9 0%, #9b84c9 100%)',
             clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 20px) 100%, 0 100%)'
           }}>
           <h2 className="text-xl font-bold">EDIT STICKERS</h2>
@@ -258,11 +254,11 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
                   if (el) cardRefs.current.set(id, el);
                   else cardRefs.current.delete(id);
                 }}
-                className="bg-[#e8e8d0] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-4"
+                className="bg-[#ebebeb] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-4"
               >
                 <div
                   onClick={() => toggleCollapsed(id)}
-                  className={`bg-[#9b84c9] text-white p-3 font-bold flex justify-between items-center cursor-pointer select-none border-black transition-[border-width] ${isCollapsed ? "border-b-0" : "border-b-2"}`}
+                  className={`bg-[#9566cc] text-white p-3 font-bold flex justify-between items-center cursor-pointer select-none border-black transition-[border-width] ${isCollapsed ? "border-b-0" : "border-b-2"}`}
                 >
                   <span className="font-bold flex items-center gap-2 min-w-0">
                     <span
@@ -357,7 +353,7 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
                                     const numValue = e.target.value === "" ? 0 : parseInt(e.target.value);
                                     handleAttrChange(i, j, valueField, numValue);
                                   }}
-                                  className={`w-full p-2 pr-7 bg-white border-2 focus:outline-none focus:ring-2 focus:ring-[#b19cd9] font-semibold text-xs disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed ${outOfRange ? "border-amber-500" : "border-black"}`}
+                                  className={`w-full p-2 pr-7 bg-white border-2 focus:outline-none focus:ring-2 focus:ring-[#ab75e8] font-semibold text-xs disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed ${outOfRange ? "border-amber-500" : "border-black"}`}
                                   placeholder={hasValue ? "0" : "—"}
                                 />
                                 {hasValue && (
