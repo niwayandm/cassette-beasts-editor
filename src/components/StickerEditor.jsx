@@ -5,7 +5,7 @@ import { stickerAttributes } from "../data/stickerAttributes";
 import { statusAttributes, defaultStatusAmount } from "../data/statusEffects";
 import { createPortal } from "react-dom";
 
-function SearchSelect({ value, onChange, options, placeholder }) {
+export function SearchSelect({ value, onChange, options, placeholder, searchable = true }) {
   const [query, setQuery] = useState("");
   const filtered = options.filter(({ name }) =>
     name.toLowerCase().includes(query.toLowerCase())
@@ -33,17 +33,19 @@ function SearchSelect({ value, onChange, options, placeholder }) {
         </Listbox.Button>
 
         <Listbox.Options className="absolute z-10 mt-1 w-full bg-[#ffffff] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col" style={{ maxHeight: '200px' }}>
-          <div className="p-2 bg-[#ffffff] border-b border-black">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full p-1 bg-[#ebebeb] border border-black placeholder-gray-600 text-sm uppercase focus:outline-none"
-              placeholder="SEARCH..."
-            />
-          </div>
+          {searchable && (
+            <div className="p-2 bg-[#ffffff] border-b border-black">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full p-1 bg-[#ebebeb] border border-black placeholder-gray-600 text-sm uppercase focus:outline-none"
+                placeholder="SEARCH..."
+              />
+            </div>
+          )}
 
-          <div className="overflow-y-auto" style={{ maxHeight: '150px' }}>
+          <div className="overflow-y-auto" style={{ maxHeight: searchable ? '150px' : '200px' }}>
             {filtered.length === 0 ? (
               <div className="p-2 text-center text-gray-600 text-xs uppercase">
                 NO MATCHES

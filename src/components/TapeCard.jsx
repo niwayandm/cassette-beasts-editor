@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { monsterForms } from "../data/monsterForms";
+import { expToNextGrade } from "../data/expCurves";
 import { FormImage } from "./MonsterSelect";
 
 // Game shows at most 5 stars
@@ -9,13 +10,19 @@ const STAR_WIDTH = (5 * 29) / 30;
 
 const typeKey = (path) => path?.split("/").pop().replace(".tres", "");
 
+// Share of the way to the next grade
+const expProgress = (form, grade, expPoints) =>
+  Math.min(1, Math.max(0, (expPoints ?? 0) / expToNextGrade(form, grade)));
+
 const CASSETTE_BODY = "#57628e";
+const BOOTLEG_BODY = "#e9423f";
 const CASSETTE_INK = "#111";
 const CASSETTE_CREAM = "#f3ecd6";
 const CASSETTE_SCREW = "#9dacc3";
 
 // Measured from an in-game screenshot (600x380)
-function CassetteArt() {
+function CassetteArt({ bootleg }) {
+  const shell = bootleg ? BOOTLEG_BODY : CASSETTE_BODY;
   // Clip the stripes to the rounded window
   const windowClip = `window-${useId().replace(/:/g, "")}`;
   const screws = [[16, 16], [584, 16], [16, 364], [584, 364]];
@@ -24,7 +31,7 @@ function CassetteArt() {
   return (
     <svg viewBox="0 0 600 380" className="absolute inset-0 w-full h-full" aria-hidden="true">
       {/* Body */}
-      <rect x="4" y="4" width="592" height="372" rx="24" fill={CASSETTE_BODY} stroke={CASSETTE_INK} strokeWidth="8" />
+      <rect x="4" y="4" width="592" height="372" rx="24" fill={shell} stroke={CASSETTE_INK} strokeWidth="8" />
       {/* Label Window */}
       <clipPath id={windowClip}>
         <rect x="24" y="24" width="552" height="257" rx="14" />
@@ -49,7 +56,7 @@ function CassetteArt() {
       <rect x="239" y="131" width="124" height="92" rx="4" fill={CASSETTE_INK} />
       <path d="M315 136.5H357V217H315Q325 176.75 315 136.5Z" fill={CASSETTE_CREAM} />
       {/* Footer */}
-      <polygon points="116,297 484,297 502,376 98,376" fill={CASSETTE_BODY} stroke={CASSETTE_INK} strokeWidth="4" />
+      <polygon points="116,297 484,297 502,376 98,376" fill={shell} stroke={CASSETTE_INK} strokeWidth="4" />
       <circle cx="155" cy="355" r="9" fill={CASSETTE_INK} />
       <circle cx="445" cy="355" r="9" fill={CASSETTE_INK} />
       <rect x="203" y="339" width="27" height="12" fill={CASSETTE_INK} />
@@ -101,8 +108,8 @@ function CornerArt({ form, cardWidth }) {
   return <FormImage path={form} box={Math.round(cardWidth * 0.36)} />;
 }
 
-export default function TapeCard({ form, grade, favorite, types = [] }) {
-  const name = monsterForms[form] || "Empty tape";
+export default function TapeCard({ form, grade, favorite, expPoints, nickname, bootleg, onToggleFavorite, types = [] }) {
+  const name = nickname || monsterForms[form] || "Empty tape";
   const stars = Math.min(MAX_STARS, Math.max(0, grade ?? 0));
 
   // Track card width to size the corner art
@@ -116,7 +123,7 @@ export default function TapeCard({ form, grade, favorite, types = [] }) {
 
   return (
     <div ref={cardRef} className="relative aspect-[600/380] w-full [container-type:inline-size] select-none">
-      <CassetteArt />
+      <CassetteArt bootleg={bootleg} />
 
       {/* Title Bar */}
       <div className="absolute left-[5%] right-[5%] top-[7.5%] h-[16%] flex items-center gap-[3%]">
@@ -127,7 +134,22 @@ export default function TapeCard({ form, grade, favorite, types = [] }) {
           {name}
         </span>
         <span className="flex items-center gap-[0.7cqw]">
-          {favorite && <img src="/icons/ui/favorite.png" alt="Favorite" className="h-[5.3cqw] w-auto" />}
+          {form && (
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              aria-pressed={!!favorite}
+              aria-label="Favorite"
+              title={favorite ? "Unfavorite" : "Favorite"}
+              className="cursor-pointer"
+            >
+              <img
+                src="/icons/ui/favorite.png"
+                alt=""
+                className={`h-[5.3cqw] w-auto transition-opacity ${favorite ? "" : "opacity-30 grayscale hover:opacity-60"}`}
+              />
+            </button>
+          )}
           {stars > 0 && (
             <span
               role="img"
@@ -143,6 +165,17 @@ export default function TapeCard({ form, grade, favorite, types = [] }) {
           )}
         </span>
       </div>
+
+      {/* Exp Strip */}
+      {form && (
+        <div
+          role="progressbar"
+          aria-label="Experience"
+          className="absolute left-[4.4%] right-[4.4%] top-[24%] h-[3.5%] bg-[#332876]"
+        >
+          <div className="h-full bg-[#6078EB]" style={{ width: `${expProgress(form, grade, expPoints) * 100}%` }} />
+        </div>
+      )}
 
       {/* Corner Art */}
       {form && (
