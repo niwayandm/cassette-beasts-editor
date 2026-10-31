@@ -1,11 +1,6 @@
-import { useState, Fragment } from "react";
-import MonsterSelect from "./MonsterSelect";
-import StickerEditor, { SearchSelect } from "./StickerEditor";
+import { useState } from "react";
 import TapeCard from "./TapeCard";
-import { fitName } from "../data/nameWidth";
-import { elementalTypes, typePath } from "../data/elementalTypes";
-import { expToNextGrade } from "../data/expCurves";
-import { slotUpgrades } from "../data/slotUpgrades";
+import TapeModal from "./TapeModal";
 
 const partnerNameMap = {
   kayleigh: "Kayleigh",
@@ -56,74 +51,39 @@ function LevelField({ value, onChange, label, min = 1, max = 100 }) {
   );
 }
 
-const capitalize = (id) => id[0].toUpperCase() + id.slice(1);
-
-// Game has no grade cap, stars and stats stop growing at 5
-const MAX_GRADE = 99;
-
-const slotsAt = (form, grade) => (slotUpgrades[form] || []).filter((g) => g <= grade).length;
-
-// Bootleg type of a tape
-function BootlegSelect({ tape, onChange }) {
-  const current = tape.type_override?.[0] || "";
-  const native = tape.type_native || [];
-  // Game never gives a bootleg its own species type
-  const options = [
-    { value: "", name: "Not a bootleg" },
-    ...elementalTypes
-      .filter((id) => typePath(id) === current || !native.includes(typePath(id)))
-      .map((id) => ({ value: typePath(id), name: capitalize(id), icon: `/icons/types/${id}.png` })),
-  ];
-
+// Cassette that opens its editor
+function TapeSlot({ tape, onToggleFavorite, onEdit }) {
   return (
-    <SearchSelect
-      value={current}
-      onChange={(path) => onChange(path ? [path] : [])}
-      options={options}
-      placeholder="Not a bootleg"
-      searchable={false}
-    />
-  );
-}
-
-// Cassette with its actions
-function TapeSlot({ tape, onChangeForm, onChangeName, onChangeBootleg, onChangeGrade, onToggleFavorite, onEditStickers }) {
-  return (
-    <div className="@container px-1 sm:px-3 pb-6">
-      <TapeCard
-        form={tape.form}
-        grade={tape.grade}
-        favorite={tape.favorite}
-        expPoints={tape.exp_points}
-        nickname={tape.name}
-        bootleg={tape.type_override?.length > 0}
-        onToggleFavorite={onToggleFavorite}
-        types={tape.type_override?.length ? tape.type_override : tape.type_native || []}
-      />
-
-      <div className="mt-6 grid grid-cols-1 @[20rem]:grid-cols-2 gap-3">
-        <MonsterSelect compact value={tape.form || ""} onChange={onChangeForm} />
-        <button onClick={onEditStickers} className="cb-button-secondary w-full">
-          EDIT STICKERS
-        </button>
-        <input
-          type="text"
-          value={tape.name || ""}
-          onChange={(e) => onChangeName(fitName(e.target.value))}
-          placeholder="Nickname"
-          aria-label="Nickname"
-          className="w-full px-2 py-2 bg-white text-black border-2 border-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-black"
+    <div className="px-1 pb-2">
+      <div onClick={onEdit} className="cursor-pointer">
+        <TapeCard
+          form={tape.form}
+          grade={tape.grade}
+          favorite={tape.favorite}
+          expPoints={tape.exp_points}
+          nickname={tape.name}
+          bootleg={tape.type_override?.length > 0}
+          onToggleFavorite={onToggleFavorite}
+          types={tape.type_override?.length ? tape.type_override : tape.type_native || []}
         />
-        <BootlegSelect tape={tape} onChange={onChangeBootleg} />
-        <LevelField label="Grade" value={tape.grade || 0} min={0} max={MAX_GRADE} onChange={onChangeGrade} />
       </div>
+
+      {/* Edit Button */}
+      <button
+        type="button"
+        onClick={onEdit}
+        className="mt-3 w-full flex items-center justify-between px-3 py-1.5 bg-[#ebebeb] border-2 border-black text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-white"
+      >
+        <span>{tape.form ? `Grade ${tape.grade || 0}` : "Empty"}</span>
+        <span>Edit</span>
+      </button>
     </div>
   );
 }
 
 export default function PartyEditor({ data, onUpdate, view = "party" }) {
   const [activePartner, setActivePartner] = useState(Object.keys(data?.party?.partners || {})[0] || null);
-  const [editingStickers, setEditingStickers] = useState(null);
+  const [editing, setEditing] = useState(null);
 
   const player = data?.party?.player || {};
   const playerTapes = player.tapes || [];
@@ -138,25 +98,6 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
     onUpdate(updated);
   };
 
-  const handleGradeChange = (owner, index, grade) => {
-    const updated = { ...data };
-    const tapeList = owner === "player"
-      ? updated.party.player.tapes
-      : updated.party.partners[owner].tapes;
-    const tape = tapeList[index];
-
-    // Grade upgrades add the move slots
-    const stat_increments = { ...tape.stat_increments };
-    const slots = Math.max(0, (stat_increments.move_slots || 0) - slotsAt(tape.form, tape.grade || 0) + slotsAt(tape.form, grade));
-    if (slots) stat_increments.move_slots = slots;
-    else delete stat_increments.move_slots;
-
-    // Keep exp below the new threshold
-    const exp_points = Math.min(tape.exp_points || 0, expToNextGrade(tape.form, grade) - 1);
-    tapeList[index] = { ...tape, grade, stat_increments, exp_points };
-    onUpdate(updated);
-  };
-
   const handleLevelChange = (owner, value) => {
     const updated = { ...data };
     if (owner === "player") {
@@ -167,30 +108,20 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
     onUpdate(updated);
   };
 
-  const openStickerEditor = (owner, index) => {
-    const tapeList = owner === "player"
-      ? player.tapes
-      : partners[owner]?.tapes || [];
-    const stickers = tapeList[index]?.stickers || [];
+  const tapeList = (owner) =>
+    owner === "player" ? player.tapes || [] : partners[owner]?.tapes || [];
 
-    setEditingStickers({ owner, index, stickers });
-  };
-
-  const saveStickers = (updatedStickers) => {
+  const saveTape = (tape) => {
     const updated = { ...data };
-    const { owner, index } = editingStickers;
-
-    const targetList = owner === "player"
-      ? updated.party.player.tapes
-      : updated.party.partners[owner].tapes;
-
-    targetList[index].stickers = updatedStickers;
-    setEditingStickers(null);
+    const { owner, index } = editing;
+    const list = owner === "player" ? updated.party.player.tapes : updated.party.partners[owner].tapes;
+    list[index] = tape;
+    setEditing(null);
     onUpdate(updated);
   };
 
   return (
-    <div className="space-y-6 p-2 sm:p-6">
+    <div className="space-y-6 p-2 sm:p-4">
       <div>
         {/* Party Panel */}
         {view === "party" && (
@@ -201,17 +132,13 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
           </div>
 
           <div className="p-3 sm:p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] items-start gap-x-6 gap-y-6">
               {playerTapes.map((tape, index) => (
                 <TapeSlot
                   key={`player-${index}`}
                   tape={tape}
-                  onChangeForm={(val) => handleChange("player", index, "form", val)}
-                  onChangeName={(val) => handleChange("player", index, "name", val)}
-                  onChangeBootleg={(val) => handleChange("player", index, "type_override", val)}
-                  onChangeGrade={(val) => handleGradeChange("player", index, val)}
                   onToggleFavorite={() => handleChange("player", index, "favorite", !tape.favorite)}
-                  onEditStickers={() => openStickerEditor("player", index)}
+                  onEdit={() => setEditing({ owner: "player", index })}
                 />
               ))}
             </div>
@@ -257,17 +184,13 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
             {/* Active Partner's Tapes */}
             {activePartner && partners[activePartner] && (
               <div>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-6">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] items-start gap-x-6 gap-y-6">
                   {(partners[activePartner].tapes || []).map((tape, index) => (
                     <TapeSlot
                       key={`${activePartner}-${index}`}
                       tape={tape}
-                      onChangeForm={(val) => handleChange(activePartner, index, "form", val)}
-                      onChangeName={(val) => handleChange(activePartner, index, "name", val)}
-                      onChangeBootleg={(val) => handleChange(activePartner, index, "type_override", val)}
-                      onChangeGrade={(val) => handleGradeChange(activePartner, index, val)}
                       onToggleFavorite={() => handleChange(activePartner, index, "favorite", !tape.favorite)}
-                      onEditStickers={() => openStickerEditor(activePartner, index)}
+                      onEdit={() => setEditing({ owner: activePartner, index })}
                     />
                   ))}
                 </div>
@@ -278,11 +201,13 @@ export default function PartyEditor({ data, onUpdate, view = "party" }) {
         )}
       </div>
 
-      {editingStickers && (
-        <StickerEditor
-          stickers={editingStickers.stickers}
-          onSave={saveStickers}
-          onClose={() => setEditingStickers(null)}
+      {editing && tapeList(editing.owner)[editing.index] && (
+        <TapeModal
+          key={`${editing.owner}-${editing.index}`}
+          title={editing.owner === "player" ? "PARTY TAPE" : `${(partnerNameMap[editing.owner] || editing.owner).toUpperCase()}'S TAPE`}
+          tape={tapeList(editing.owner)[editing.index]}
+          onSave={saveTape}
+          onClose={() => setEditing(null)}
         />
       )}
     </div>

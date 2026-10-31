@@ -1,11 +1,11 @@
 import { useRef, useState, useEffect } from "react";
 import { Listbox } from "@headlessui/react";
+import { Trash2 } from "lucide-react";
 import { moveList } from "../data/moveList";
 import { stickerAttributes } from "../data/stickerAttributes";
 import { statusAttributes, defaultStatusAmount } from "../data/statusEffects";
-import { createPortal } from "react-dom";
 
-export function SearchSelect({ value, onChange, options, placeholder, searchable = true }) {
+export function SearchSelect({ value, onChange, options, placeholder, searchable = true, buttonClassName }) {
   const [query, setQuery] = useState("");
   const filtered = options.filter(({ name }) =>
     name.toLowerCase().includes(query.toLowerCase())
@@ -21,11 +21,11 @@ export function SearchSelect({ value, onChange, options, placeholder, searchable
         setQuery("");
       }}
     >
-      <div className="relative flex-1">
-        <Listbox.Button className="w-full p-2 bg-[#ffffff] border-2 border-black text-left hover:bg-[#ebebeb] transition-colors focus:outline-none flex justify-between items-center">
+      <div className="relative flex-1 min-w-0">
+        <Listbox.Button className={buttonClassName || "w-full px-2 py-1 bg-white border-2 border-black text-left cursor-pointer hover:bg-[#ebebeb] transition-colors focus:outline-none focus:ring-2 focus:ring-[#ab75e8] flex justify-between items-center gap-2"}>
           <span className="flex items-center gap-2 min-w-0">
             {selected?.icon && <img src={selected.icon} alt="" className="h-5 w-5 object-contain shrink-0" />}
-            <span className="font-bold uppercase text-xs truncate">
+            <span className="font-game font-bold text-lg truncate">
               {label || placeholder}
             </span>
           </span>
@@ -73,6 +73,9 @@ export function SearchSelect({ value, onChange, options, placeholder, searchable
   );
 }
 
+// Game rarity text colours
+const rarityColors = ["#000", "#225d31", "#35379d"];
+
 const rarityOptions = [
   { label: "Common", val: 0 },
   { label: "Uncommon", val: 1 },
@@ -81,18 +84,15 @@ const rarityOptions = [
 
 function RarityToggle({ value, onChange }) {
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {rarityOptions.map(({ label, val }) => (
         <button
           key={val}
           type="button"
           onClick={() => onChange(val)}
-          className={`px-4 py-1 font-bold uppercase border-2 transition-all
-            ${value === val
-              ? "bg-[#ab75e8] text-white border-[#ab75e8]"
-              : "bg-white text-black border-black hover:bg-[#ebebeb]"}`}
+          className={`cb-game-button !w-auto ${value === val ? "active" : ""}`}
         >
-          {label}
+          <span>{label}</span>
         </button>
       ))}
     </div>
@@ -113,7 +113,7 @@ let nextStickerId = 0;
 const newStickerId = () => ++nextStickerId;
 const emptySticker = () => ({ _id: newStickerId(), sticker: "", rarity: 0, attributes: [] });
 
-export default function StickerEditor({ stickers = [], onSave, onClose }) {
+export default function StickerEditor({ stickers = [], onChange }) {
   const cardRefs = useRef(new Map());
   const pendingScrollId = useRef(null);
   const [localStickers, setLocalStickers] = useState(() =>
@@ -197,8 +197,15 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
     setLocalStickers((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSave = () => {
-    onSave(
+  // Report cleaned stickers after each edit
+  const onChangeRef = useRef(onChange);
+  const initial = useRef(localStickers);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  useEffect(() => {
+    if (localStickers === initial.current) return;
+    onChangeRef.current(
       localStickers.map((sticker) => {
         const s = { ...sticker };
         delete s._id;
@@ -207,218 +214,196 @@ export default function StickerEditor({ stickers = [], onSave, onClose }) {
         return s.sticker || attributes.length > 0 ? { ...s, attributes } : null;
       })
     );
-  };
+  }, [localStickers]);
 
-  return createPortal(
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-15 p-4">
-      <div
-        className="bg-[#ffffff] border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-5xl w-full max-h-[90vh] flex flex-col"
-      >
-        <div className="bg-[#ab75e8] text-white p-4 font-bold uppercase tracking-wider font-game"
-          style={{
-            clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 20px) 100%, 0 100%)'
-          }}>
-          <h2 className="text-xl font-bold">EDIT STICKERS</h2>
-        </div>
+  return (
+    <div>
+      <div className="mb-6">
+        <button
+          onClick={handleAddSticker}
+          className="cb-game-button !w-auto"
+        >
+          <span>Add Sticker</span>
+        </button>
+      </div>
 
-        <div className="p-6 overflow-y-auto flex-1">
-          <div className="flex justify-between mb-6">
-            <button
-              onClick={handleAddSticker}
-              className="px-4 py-2 font-bold uppercase tracking-wider transition-all bg-[#57b8d9] text-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+      {localStickers.map((sticker, i) => {
+        const id = sticker._id;
+        const isCollapsed = collapsed.has(id);
+
+        return (
+          <div
+            key={id}
+            ref={(el) => {
+              if (el) cardRefs.current.set(id, el);
+              else cardRefs.current.delete(id);
+            }}
+            className="border-b-2 border-black/15"
+          >
+            {/* Sticker Row */}
+            <div
+              onClick={() => toggleCollapsed(id)}
+              className="flex justify-between items-center gap-3 px-2 py-1.5 cursor-pointer select-none hover:bg-black/5"
             >
-              ADD STICKER
-            </button>
-            <div className="space-x-2">
-              <button
-                onClick={onClose}
-                className="px-8 py-3 font-bold uppercase tracking-wider transition-all bg-gray-500 text-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                CANCEL
-              </button>
-              <button
-                onClick={handleSave}
-                className="px-8 py-3 font-bold uppercase tracking-wider transition-all bg-[#66c266] text-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                SAVE
-              </button>
+              <span className="flex items-center gap-2 min-w-0">
+                <span className={`text-xs transition-transform duration-300 ${isCollapsed ? "-rotate-90" : ""}`}>
+                  ▼
+                </span>
+                <span
+                  className={`truncate font-game font-bold text-xl ${moveList[sticker.sticker] ? "" : "text-gray-500"}`}
+                  style={{ color: moveList[sticker.sticker] ? rarityColors[sticker.rarity] : undefined }}
+                >
+                  {moveList[sticker.sticker] || `Empty Slot ${i + 1}`}
+                </span>
+              </span>
+              <span className="flex items-center gap-3 shrink-0">
+                <span className="font-game font-bold text-lg text-gray-500">{rarityOptions[sticker.rarity]?.label}</span>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveSticker(i);
+                  }}
+                  aria-label="Remove sticker"
+                  title="Remove sticker"
+                  className="flex items-center gap-1 px-2 py-0.5 bg-white border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-colors font-game font-bold text-base cursor-pointer"
+                >
+                  <Trash2 size={16} />
+                  Remove
+                </button>
+              </span>
             </div>
-          </div>
 
-          {localStickers.map((sticker, i) => {
-            const id = sticker._id;
-            const isCollapsed = collapsed.has(id);
+            <div
+              className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isCollapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}
+            >
+            <div className={`min-h-0 ${isCollapsed || animating === id ? "overflow-hidden" : ""}`}>
+            <div className="p-4 space-y-4 bg-white/60 border-t-2 border-[#3fbb9f]">
+              {/* Move Selection */}
+              <div>
+                <label className="block font-game font-bold text-base text-gray-500">Move Name</label>
+                <SearchSelect
+                  value={sticker.sticker}
+                  onChange={(val) => handleUpdate(i, "sticker", val)}
+                  options={moveOptions}
+                  placeholder="-- SELECT MOVE --"
+                />
+              </div>
 
-            return (
-              <div
-                key={id}
-                ref={(el) => {
-                  if (el) cardRefs.current.set(id, el);
-                  else cardRefs.current.delete(id);
-                }}
-                className="bg-[#ebebeb] border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-4"
-              >
-                <div
-                  onClick={() => toggleCollapsed(id)}
-                  className={`bg-[#9566cc] text-white p-3 font-bold flex justify-between items-center cursor-pointer select-none border-black transition-[border-width] ${isCollapsed ? "border-b-0" : "border-b-2"}`}
-                >
-                  <span className="font-bold flex items-center gap-2 min-w-0">
-                    <span
-                      className={`text-xs transition-transform duration-300 ${isCollapsed ? "-rotate-90" : ""}`}
+              {/* Rarity */}
+              <div>
+                <label className="block font-game font-bold text-base text-gray-500 mb-1">Rarity</label>
+                <RarityToggle
+                  value={sticker.rarity}
+                  onChange={(val) => handleUpdate(i, "rarity", val)}
+                />
+              </div>
+
+              {/* Attributes */}
+              {sticker.rarity > 0 && (
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="font-game font-bold text-base text-gray-500">Attributes</label>
+                    <button
+                      onClick={() => handleAddAttribute(i)}
+                      className="cb-game-button !w-auto"
                     >
-                      ▼
-                    </span>
-                    <span>STICKER {i + 1}</span>
-                    {isCollapsed && (
-                      <span className="truncate text-xs uppercase font-semibold opacity-80">
-                        {moveList[sticker.sticker] ? `· ${moveList[sticker.sticker]}` : ""}
-                      </span>
-                    )}
-                  </span>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveSticker(i);
-                    }}
-                    className="text-white hover:text-red-300 font-bold"
-                  >
-                    ✕ REMOVE
-                  </button>
-                </div>
-
-                <div
-                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isCollapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}
-                >
-                <div className={`min-h-0 ${isCollapsed || animating === id ? "overflow-hidden" : ""}`}>
-                <div className="p-4 space-y-4">
-                  {/* Move Selection */}
-                  <div>
-                    <label className="block text-sm font-bold uppercase mb-2">Move Name</label>
-                    <SearchSelect
-                      value={sticker.sticker}
-                      onChange={(val) => handleUpdate(i, "sticker", val)}
-                      options={moveOptions}
-                      placeholder="-- SELECT MOVE --"
-                    />
+                      <span>Add Attribute</span>
+                    </button>
                   </div>
 
-                  {/* Rarity */}
-                  <div>
-                    <label className="block text-sm font-bold uppercase mb-2">Rarity</label>
-                    <RarityToggle
-                      value={sticker.rarity}
-                      onChange={(val) => handleUpdate(i, "rarity", val)}
-                    />
-                  </div>
+                  {(sticker.attributes || []).map((attr, j) => {
+                    const info = stickerAttributes[attr.template_path];
+                    const status = statusAttributes[attr.template_path];
+                    const selectedStatus = status?.list.find((s) => s.path === attr[status.field]);
+                    const valueField = attr.stat_value !== undefined ? "stat_value"
+                      : attr.chance !== undefined ? "chance"
+                        : info?.value || null;
+                    const hasValue = valueField !== null;
+                    const current = hasValue ? (attr[valueField] ?? 0) : null;
+                    const range = hasValue ? info?.range : null;
+                    const outOfRange = range && (current < range[0] || current > range[1]);
 
-                  {/* Attributes */}
-                  {sticker.rarity > 0 && (
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <label className="text-sm font-bold uppercase">Attributes</label>
-                        <button
-                          onClick={() => handleAddAttribute(i)}
-                          className="px-4 py-2 font-bold uppercase tracking-wider transition-all bg-[#57b8d9] text-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] text-xs"
-                        >
-                          ADD ATTRIBUTE
-                        </button>
-                      </div>
-
-                      {(sticker.attributes || []).map((attr, j) => {
-                        const info = stickerAttributes[attr.template_path];
-                        const status = statusAttributes[attr.template_path];
-                        const selectedStatus = status?.list.find((s) => s.path === attr[status.field]);
-                        const valueField = attr.stat_value !== undefined ? "stat_value"
-                          : attr.chance !== undefined ? "chance"
-                            : info?.value || null;
-                        const hasValue = valueField !== null;
-                        const current = hasValue ? (attr[valueField] ?? 0) : null;
-                        const range = hasValue ? info?.range : null;
-                        const outOfRange = range && (current < range[0] || current > range[1]);
-
-                        return (
-                          <div key={j} className="mb-3">
+                    return (
+                      <div key={j} className="mb-3">
+                        <div className="flex gap-2 items-center">
+                          <SearchSelect
+                            value={attr.template_path || ""}
+                            onChange={(path) => handleAttrTypeChange(i, j, path)}
+                            options={attributeOptions}
+                            placeholder="-- SELECT ATTRIBUTE --"
+                          />
+                          <div className="relative w-24">
+                            <input
+                              type="number"
+                              min="0"
+                              disabled={!hasValue}
+                              value={hasValue ? current : ""}
+                              onChange={(e) => {
+                                const numValue = e.target.value === "" ? 0 : parseInt(e.target.value);
+                                handleAttrChange(i, j, valueField, numValue);
+                              }}
+                              className={`w-full px-2 py-1 pr-7 bg-white border-2 focus:outline-none focus:ring-2 focus:ring-[#ab75e8] font-game font-bold text-lg disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed ${outOfRange ? "border-amber-500" : "border-black"}`}
+                              placeholder={hasValue ? "0" : "—"}
+                            />
+                            {hasValue && (
+                              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-600 pointer-events-none">
+                                %
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            onClick={() => handleRemoveAttribute(i, j)}
+                            className="shrink-0 p-1.5 bg-white border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                            title="Remove attribute"
+                            aria-label="Remove attribute"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        </div>
+                        {status && (
+                          <div className="mt-2">
                             <div className="flex gap-2 items-center">
+                              <span className="w-16 shrink-0 font-game font-bold text-base text-gray-500">Status</span>
                               <SearchSelect
-                                value={attr.template_path || ""}
-                                onChange={(path) => handleAttrTypeChange(i, j, path)}
-                                options={attributeOptions}
-                                placeholder="-- SELECT ATTRIBUTE --"
+                                value={attr[status.field] || ""}
+                                onChange={(path) => handleStatusChange(i, j, status.field, status.list, path)}
+                                options={statusOptions[attr.template_path]}
+                                placeholder="-- SELECT STATUS --"
                               />
-                              <div className="relative w-24">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  disabled={!hasValue}
-                                  value={hasValue ? current : ""}
-                                  onChange={(e) => {
-                                    const numValue = e.target.value === "" ? 0 : parseInt(e.target.value);
-                                    handleAttrChange(i, j, valueField, numValue);
-                                  }}
-                                  className={`w-full p-2 pr-7 bg-white border-2 focus:outline-none focus:ring-2 focus:ring-[#ab75e8] font-semibold text-xs disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed ${outOfRange ? "border-amber-500" : "border-black"}`}
-                                  placeholder={hasValue ? "0" : "—"}
-                                />
-                                {hasValue && (
-                                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-600 pointer-events-none">
-                                    %
-                                  </span>
-                                )}
-                              </div>
-                              <button
-                                onClick={() => handleRemoveAttribute(i, j)}
-                                className="text-red-500 hover:text-red-700 font-bold"
-                                title="Remove"
-                              >
-                                ✕
-                              </button>
                             </div>
-                            {status && (
-                              <div className="mt-2">
-                                <div className="flex gap-2 items-center">
-                                  <span className="w-16 shrink-0 text-xs font-bold uppercase">Status</span>
-                                  <SearchSelect
-                                    value={attr[status.field] || ""}
-                                    onChange={(path) => handleStatusChange(i, j, status.field, status.list, path)}
-                                    options={statusOptions[attr.template_path]}
-                                    placeholder="-- SELECT STATUS --"
-                                  />
-                                </div>
-                                {selectedStatus && (
-                                  <p className="mt-1 ml-[4.5rem] flex items-center gap-2 text-xs text-gray-600">
-                                    <img src={selectedStatus.icon} alt="" className="h-6 w-6 object-contain shrink-0" />
-                                    {selectedStatus.description}
-                                  </p>
-                                )}
-                              </div>
-                            )}
-                            {info && (
-                              <p className="mt-1 text-xs text-gray-600">
-                                {info.description}
-                                {range && ` · Normal roll: ${range[0]}–${range[1]}%`}
-                              </p>
-                            )}
-                            {outOfRange && (
-                              <p className="mt-1 text-xs font-bold text-amber-700">
-                                ⚠ {current}% is outside the normal in-game roll ({range[0]}–{range[1]}%).
+                            {selectedStatus && (
+                              <p className="mt-1 ml-[4.5rem] flex items-center gap-2 font-game text-base text-gray-600">
+                                <img src={selectedStatus.icon} alt="" className="h-6 w-6 object-contain shrink-0" />
+                                {selectedStatus.description}
                               </p>
                             )}
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {sticker.rarity === 0 && (
-                    <p className="text-xs italic text-gray-600">Common stickers do not support attributes.</p>
-                  )}
+                        )}
+                        {info && (
+                          <p className="mt-1 font-game text-base text-gray-600">
+                            {info.description}
+                            {range && ` · Normal roll: ${range[0]}–${range[1]}%`}
+                          </p>
+                        )}
+                        {outOfRange && (
+                          <p className="mt-1 font-game text-base font-bold text-amber-700">
+                            ⚠ {current}% is outside the normal in-game roll ({range[0]}–{range[1]}%).
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-                </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>,
-    document.body
+              )}
+              {sticker.rarity === 0 && (
+                <p className="font-game text-base italic text-gray-600">Common stickers do not support attributes.</p>
+              )}
+            </div>
+            </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }

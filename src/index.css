@@ -24,27 +24,28 @@
         clip-path: polygon(
             0 0,
             100% 0,
-            100% calc(100% - 8px),
-            calc(100% - 20px) 100%,
+            100% calc(100% - var(--cut, 32px)),
+            calc(100% - var(--cut, 32px)) 100%,
             0 100%
         );
     }
 
-    .cb-tab {
-        @apply flex-1 py-4 px-6 font-bold uppercase tracking-wider transition-all font-game;
-        @apply bg-[#ebebeb] text-gray-700 border-r-4 border-black;
+    /* Side Navigation */
+    .cb-nav-item {
+        @apply flex items-center gap-3 px-3 py-2 shrink-0 font-game font-bold text-lg uppercase tracking-wider text-left cursor-pointer transition-colors;
+        @apply bg-transparent text-gray-700 border-2 border-transparent;
     }
 
-    .cb-tab:last-child {
-        @apply border-r-0;
+    .cb-nav-item:hover:not(:disabled):not(.active) {
+        @apply bg-[#ebebeb];
     }
 
-    .cb-tab.active {
+    .cb-nav-item.active {
         @apply bg-[#ab75e8] text-white;
     }
 
-    .cb-tab:hover:not(.active) {
-        @apply bg-[#d9d9d9];
+    .cb-nav-item:disabled {
+        @apply opacity-40 cursor-not-allowed;
     }
 
     .cb-button {
@@ -125,6 +126,30 @@
         @apply w-full p-2 bg-white border-2 border-black;
         @apply focus:outline-none focus:ring-2 focus:ring-[#ab75e8];
         @apply font-semibold cursor-pointer;
+    }
+
+    /* Game Button */
+    .cb-game-button {
+        @apply w-full px-3 py-0.5 bg-white text-black font-game font-bold text-lg text-center border-[3px] border-[#3fbb9f] cursor-pointer transition-colors;
+        transform: skewX(-6deg);
+    }
+
+    .cb-game-button:hover {
+        @apply bg-[#e4f6f1];
+    }
+
+    .cb-game-button.active {
+        @apply bg-[#ab75e8] text-white border-black;
+    }
+
+    .cb-game-button > * {
+        display: inline-block;
+        transform: skewX(6deg);
+    }
+
+    /* Game Cream */
+    .cb-game-cream {
+        @apply bg-[#f3ecd6] text-black;
     }
 
     .cb-button-secondary {

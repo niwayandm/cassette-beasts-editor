@@ -137,7 +137,10 @@ export default function TapeCard({ form, grade, favorite, expPoints, nickname, b
           {form && (
             <button
               type="button"
-              onClick={onToggleFavorite}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFavorite?.();
+              }}
               aria-pressed={!!favorite}
               aria-label="Favorite"
               title={favorite ? "Unfavorite" : "Favorite"}
@@ -176,6 +179,8 @@ export default function TapeCard({ form, grade, favorite, expPoints, nickname, b
           <div className="h-full bg-[#6078EB]" style={{ width: `${expProgress(form, grade, expPoints) * 100}%` }} />
         </div>
       )}
+
+      {/* Issue Badge */}
 
       {/* Corner Art */}
       {form && (

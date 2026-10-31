@@ -143,14 +143,14 @@ function MonsterPicker({ value, onSelect, onClose }) {
 }
 
 // Compact: button only
-export default function MonsterSelect({ value, onChange, compact = false }) {
+export default function MonsterSelect({ value, onChange, compact = false, buttonClassName = "cb-button-secondary w-full", label = "CHANGE SPECIES" }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
       {compact ? (
-        <button onClick={() => setIsOpen(true)} className="cb-button-secondary w-full">
-          CHANGE FORM
+        <button onClick={() => setIsOpen(true)} className={buttonClassName}>
+          <span>{label}</span>
         </button>
       ) : (
       <div className="flex items-center gap-4">
