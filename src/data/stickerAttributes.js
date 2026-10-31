@@ -30,7 +30,7 @@ const entries = [
     ["stat_priority_chance", "Stat Priority Chance", "stat_value", "+% Priority Chance", [1, 30]],
     ["type_advantage_crit", "Type Advantage Crit", null, "Critical hit on type advantage", null],
     ["ap_refund_1", "AP Refund 1", "chance", "+% Chance to refund 1 AP after usage", [10, 90]],
-    ["ap_refund_all", "AP Refund All", "chance", "+% Chance to refund all AP after usage", [1, 6]],
+    ["ap_refund_all", "AP Refund All", "chance", "+% Chance to refund all AP after usage", [1, 5]],
     ["attack_after_use_smack", "Use Smack after Attack", "chance", "+% Chance to use Smack after attack", [10, 90]],
     ["attack_after_use_spit", "Use Spit after Attack", "chance", "+% Chance to use Spit after attack", [10, 90]],
     ["auto_use_battle_start", "Use at Battle Start", "chance", "+% Chance to use at the start of battles", [30, 90]],
