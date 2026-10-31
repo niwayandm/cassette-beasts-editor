@@ -7,6 +7,7 @@ import { elementalTypes, typePath } from "../data/elementalTypes";
 import { expToNextGrade } from "../data/expCurves";
 import { slotUpgrades } from "../data/slotUpgrades";
 import { monsterForms } from "../data/monsterForms";
+import { checkTape } from "../legality";
 
 // Game has no grade cap, stars and stats stop growing at 5
 const MAX_GRADE = 99;
@@ -83,6 +84,7 @@ export default function TapeModal({ tape, title, onSave, onClose }) {
 
   const set = (field, value) => setDraft((d) => ({ ...d, [field]: value }));
 
+  const issues = checkTape(draft);
   const stars = Math.min(5, Math.max(0, draft.grade ?? 0));
   const types = draft.type_override?.length ? draft.type_override : draft.type_native || [];
   const type = typeKey(types[0]);
@@ -165,6 +167,18 @@ export default function TapeModal({ tape, title, onSave, onClose }) {
                   <GradeField value={draft.grade || 0} onChange={(grade) => setDraft((d) => withGrade(d, grade))} />
                 </label>
               </div>
+
+              {/* Tape Issues */}
+              {issues.length > 0 && (
+                <div className="mt-4 mx-1 p-2 cb-game-cream border-2 border-black font-game font-bold text-base">
+                  {issues.map((issue, i) => (
+                    <p key={i} className={issue.severity === "error" ? "text-[#c0302d]" : "text-[#8a6a00]"}>
+                      {issue.sticker !== undefined && `Sticker ${issue.sticker + 1}: `}
+                      {issue.message}
+                    </p>
+                  ))}
+                </div>
+              )}
 
               {/* Tape Actions */}
               <div className="space-y-1.5 px-1 mt-4">

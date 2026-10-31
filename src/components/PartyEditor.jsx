@@ -1,6 +1,7 @@
 import { useState } from "react";
 import TapeCard from "./TapeCard";
 import TapeModal from "./TapeModal";
+import { checkTape } from "../legality";
 
 const partnerNameMap = {
   kayleigh: "Kayleigh",
@@ -64,6 +65,7 @@ function TapeSlot({ tape, onToggleFavorite, onEdit }) {
           nickname={tape.name}
           bootleg={tape.type_override?.length > 0}
           onToggleFavorite={onToggleFavorite}
+          issues={checkTape(tape)}
           types={tape.type_override?.length ? tape.type_override : tape.type_native || []}
         />
       </div>

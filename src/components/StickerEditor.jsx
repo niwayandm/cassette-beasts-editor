@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from "react";
 import { Listbox } from "@headlessui/react";
 import { Trash2 } from "lucide-react";
+import { checkSticker } from "../legality";
+import IssueBadge from "./IssueBadge";
 import { moveList } from "../data/moveList";
 import { stickerAttributes } from "../data/stickerAttributes";
 import { statusAttributes, defaultStatusAmount } from "../data/statusEffects";
@@ -257,6 +259,7 @@ export default function StickerEditor({ stickers = [], onChange }) {
                 </span>
               </span>
               <span className="flex items-center gap-3 shrink-0">
+                <IssueBadge issues={checkSticker(sticker)} size={16} />
                 <span className="font-game font-bold text-lg text-gray-500">{rarityOptions[sticker.rarity]?.label}</span>
                 <button
                   onClick={(e) => {

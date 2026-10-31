@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { monsterForms } from "../data/monsterForms";
 import { expToNextGrade } from "../data/expCurves";
 import { FormImage } from "./MonsterSelect";
+import IssueBadge from "./IssueBadge";
 
 // Game shows at most 5 stars
 const MAX_STARS = 5;
@@ -108,7 +109,7 @@ function CornerArt({ form, cardWidth }) {
   return <FormImage path={form} box={Math.round(cardWidth * 0.36)} />;
 }
 
-export default function TapeCard({ form, grade, favorite, expPoints, nickname, bootleg, onToggleFavorite, types = [] }) {
+export default function TapeCard({ form, grade, favorite, expPoints, nickname, bootleg, onToggleFavorite, types = [], issues = [] }) {
   const name = nickname || monsterForms[form] || "Empty tape";
   const stars = Math.min(MAX_STARS, Math.max(0, grade ?? 0));
 
@@ -181,6 +182,7 @@ export default function TapeCard({ form, grade, favorite, expPoints, nickname, b
       )}
 
       {/* Issue Badge */}
+      <IssueBadge issues={issues} className="absolute -top-2 -right-2 z-20" />
 
       {/* Corner Art */}
       {form && (
