@@ -1,7 +1,6 @@
 import { useState } from "react";
-import TapeCard from "./TapeCard";
+import TapeSlot from "./TapeSlot";
 import TapeModal from "./TapeModal";
-import { checkTape } from "../legality";
 
 const partnerNameMap = {
   kayleigh: "Kayleigh",
@@ -49,37 +48,6 @@ function LevelField({ value, onChange, label, min = 1, max = 100 }) {
         className="w-16 sm:w-20 px-2 py-1 bg-white text-black border-2 border-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-white"
       />
     </label>
-  );
-}
-
-// Cassette that opens its editor
-function TapeSlot({ tape, onToggleFavorite, onEdit }) {
-  return (
-    <div className="px-1 pb-2">
-      <div onClick={onEdit} className="cursor-pointer">
-        <TapeCard
-          form={tape.form}
-          grade={tape.grade}
-          favorite={tape.favorite}
-          expPoints={tape.exp_points}
-          nickname={tape.name}
-          bootleg={tape.type_override?.length > 0}
-          onToggleFavorite={onToggleFavorite}
-          issues={checkTape(tape)}
-          types={tape.type_override?.length ? tape.type_override : tape.type_native || []}
-        />
-      </div>
-
-      {/* Edit Button */}
-      <button
-        type="button"
-        onClick={onEdit}
-        className="mt-3 w-full flex items-center justify-between px-3 py-1.5 bg-[#ebebeb] border-2 border-black text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-white"
-      >
-        <span>{tape.form ? `Grade ${tape.grade || 0}` : "Empty"}</span>
-        <span>Edit</span>
-      </button>
-    </div>
   );
 }
 

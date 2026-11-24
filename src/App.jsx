@@ -1,12 +1,14 @@
 import { createElement, useRef, useState } from "react";
-import { Download, FileText, Upload, Users, UserRound } from "lucide-react";
+import { Archive, Download, FileText, Upload, Users, UserRound } from "lucide-react";
 import { unpackGCPF, repackGCPF } from "./gcpf";
 import PartyEditor from "./components/PartyEditor";
+import StoredTapesEditor from "./components/StoredTapesEditor";
 
 const TABS = [
   { id: "file", label: "File", icon: FileText },
   { id: "party", label: "Party", icon: Users, needsSave: true },
   { id: "partner", label: "Partners", icon: UserRound, needsSave: true },
+  { id: "stored", label: "Stored Tapes", icon: Archive, needsSave: true },
 ];
 
 export default function App() {
@@ -33,6 +35,11 @@ export default function App() {
     } catch (err) {
       setError("Failed to unpack file: " + err.message);
     }
+  };
+
+  const handleUpdate = (updated) => {
+    setJsonData(updated);
+    setJsonText(JSON.stringify(updated, null, 2));
   };
 
   const handleDownload = () => {
@@ -141,14 +148,11 @@ export default function App() {
               {/* Content Panel */}
               {jsonData && tab !== "file" && (
                 <div className="cb-panel bg-white">
-                  <PartyEditor
-                    view={tab}
-                    data={jsonData}
-                    onUpdate={(updated) => {
-                      setJsonData(updated);
-                      setJsonText(JSON.stringify(updated, null, 2));
-                    }}
-                  />
+                  {tab === "stored" ? (
+                    <StoredTapesEditor data={jsonData} onUpdate={handleUpdate} />
+                  ) : (
+                    <PartyEditor view={tab} data={jsonData} onUpdate={handleUpdate} />
+                  )}
                 </div>
               )}
             </div>
