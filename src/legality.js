@@ -19,11 +19,16 @@ const slotsAt = (form, grade) => (slotUpgrades[form] || []).filter((g) => g <= g
 const error = (message) => ({ severity: "error", message });
 const warning = (message) => ({ severity: "warning", message });
 
-export function checkSticker(sticker) {
+// With an archangel form the tape's own error covers its moves
+export function checkSticker(sticker, form) {
   if (sticker === null) return [];
   const found = [];
+  // Empty slot the game saves as null
+  if (!sticker.sticker && !sticker.attributes?.length) return found;
   if (!moveList[sticker.sticker]) found.push(error(`Unknown move "${sticker.sticker}"`));
-  if (sticker.sticker?.startsWith(ARCHANGEL_MOVE_DIR)) found.push(error("Archangel move, players cannot obtain it"));
+  if (sticker.sticker?.startsWith(ARCHANGEL_MOVE_DIR) && !form?.startsWith(ARCHANGEL_DIR)) {
+    found.push({ ...error("Archangel move, players cannot obtain it"), move: moveList[sticker.sticker] });
+  }
   if (!RARITIES.includes(sticker.rarity)) found.push(error(`Invalid rarity ${sticker.rarity}`));
   const attributes = sticker.attributes || [];
   if (sticker.rarity === 0 && attributes.length) found.push(warning("Common sticker has attributes"));
@@ -67,9 +72,15 @@ export function checkTape(tape) {
 
   const stickers = tape.stickers || [];
   if (stickers.length > MOVE_SLOTS_HARD_LIMIT) {
-    found.push(error(`${stickers.length} stickers, the game allows ${MOVE_SLOTS_HARD_LIMIT}`));
+    found.push(warning(`${stickers.length} stickers, normal limit is ${MOVE_SLOTS_HARD_LIMIT}`));
   }
-  stickers.forEach((sticker, i) => found.push(...checkSticker(sticker).map((issue) => ({ ...issue, sticker: i }))));
+  // Tape level lists have no row to show the move, so name it
+  stickers.forEach((sticker, i) => {
+    for (const issue of checkSticker(sticker, form)) {
+      const message = issue.move ? `Archangel move ${issue.move}, players cannot obtain it` : issue.message;
+      found.push({ ...issue, message, sticker: i });
+    }
+  });
 
   for (const path of tape.type_override || []) {
     if (!typePaths.has(path)) found.push(error(`Unknown bootleg type "${path}"`));
