@@ -23,7 +23,8 @@ export async function unpackGCPF(arrayBuffer) {
   }
   offset += 4;
 
-  const compressionMode = readUInt32LE(view, offset); offset += 4;
+  // Skip compression mode
+  offset += 4;
   const blockSize = readUInt32LE(view, offset); offset += 4;
   const rawSize = readUInt32LE(view, offset); offset += 4;
   const numBlocks = Math.ceil(rawSize / blockSize);
