@@ -97,8 +97,8 @@ function MonsterPicker({ value, onSelect, onClose }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full p-2 bg-[#ffffff] border-2 border-black placeholder-gray-600 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#ab75e8]"
-            placeholder="SEARCH..."
+            className="cb-game-input"
+            placeholder="Search..."
           />
         </div>
 

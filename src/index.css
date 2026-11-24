@@ -147,6 +147,12 @@
         transform: skewX(6deg);
     }
 
+    /* Game Input */
+    .cb-game-input {
+        @apply w-full px-2 py-1 bg-white text-black font-game font-bold text-lg border-2 border-black;
+        @apply placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ab75e8];
+    }
+
     /* Game Cream */
     .cb-game-cream {
         @apply bg-[#f3ecd6] text-black;

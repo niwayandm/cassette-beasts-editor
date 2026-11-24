@@ -41,8 +41,8 @@ export function SearchSelect({ value, onChange, options, placeholder, searchable
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full p-1 bg-[#ebebeb] border border-black placeholder-gray-600 text-sm uppercase focus:outline-none"
-                placeholder="SEARCH..."
+                className="cb-game-input"
+                placeholder="Search..."
               />
             </div>
           )}

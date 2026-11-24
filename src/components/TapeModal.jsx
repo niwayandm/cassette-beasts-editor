@@ -155,7 +155,7 @@ export default function TapeModal({ tape, title, onSave, onClose }) {
                     onChange={(e) => set("name", fitName(e.target.value))}
                     placeholder={monsterForms[draft.form] || "Nickname"}
                     aria-label="Nickname"
-                    className="w-full px-2 py-1 bg-white border-2 border-black font-game font-bold text-lg placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ab75e8]"
+                    className="cb-game-input"
                   />
                 </label>
                 <div className="min-w-0">
