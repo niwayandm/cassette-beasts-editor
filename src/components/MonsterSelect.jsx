@@ -7,9 +7,12 @@ const isArchangelForm = (path) => path.includes("archangel");
 const getIconPath = (path) =>
   `/icons/${isArchangelForm(path) ? "archangels" : "species"}/${monsterForms[path]}.png`;
 
-// Idle GIF and still frame, archangels only have an icon
+// Idle GIF and still frame, only some archangels have a GIF
 const getSpriteSources = (path, animate) => {
-  if (isArchangelForm(path)) return [getIconPath(path)];
+  if (isArchangelForm(path)) {
+    const icon = getIconPath(path);
+    return animate ? [`/icons/archangels-idle/${monsterForms[path]}.gif`, icon] : [icon];
+  }
   const idle = `/icons/species-idle/${monsterForms[path]}`;
   return [animate ? `${idle}.gif` : `${idle}.png`, getIconPath(path)];
 };
@@ -17,15 +20,17 @@ const getSpriteSources = (path, animate) => {
 // Whole-number scaling keeps pixel art crisp
 export function FormImage({ path, box, animate = false }) {
   const [size, setSize] = useState(null);
-  const [sourceIndex, setSourceIndex] = useState(0);
+  const [failed, setFailed] = useState([]);
   const sources = getSpriteSources(path, animate);
+  // Failed URLs stay failed when animate toggles
+  const source = sources.find((s) => !failed.includes(s));
 
   useEffect(() => {
     setSize(null);
-    setSourceIndex(0);
+    setFailed([]);
   }, [path]);
 
-  if (sourceIndex >= sources.length) {
+  if (!source) {
     return (
       <div className="flex items-center justify-center text-2xl font-bold text-gray-500" style={{ width: box, height: box }}>
         ?
@@ -36,7 +41,7 @@ export function FormImage({ path, box, animate = false }) {
   let style = { maxWidth: box, maxHeight: box };
   if (size) {
     const fit = box / Math.max(size.w, size.h);
-    const pixelPerfect = !isArchangelForm(path) && fit >= 1;
+    const pixelPerfect = fit >= 1;
     const scale = pixelPerfect ? Math.floor(fit) : fit;
     style = { width: size.w * scale, height: size.h * scale, imageRendering: pixelPerfect ? "pixelated" : "auto" };
   }
@@ -44,11 +49,11 @@ export function FormImage({ path, box, animate = false }) {
   return (
     <div className="flex items-center justify-center" style={{ width: box, height: box }}>
       <img
-        src={sources[Math.min(sourceIndex, sources.length - 1)]}
+        src={source}
         alt=""
         style={style}
         onLoad={(e) => setSize({ w: e.target.naturalWidth, h: e.target.naturalHeight })}
-        onError={() => setSourceIndex((i) => i + 1)}
+        onError={() => setFailed((f) => [...f, source])}
       />
     </div>
   );
